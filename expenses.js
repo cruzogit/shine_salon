@@ -57,15 +57,41 @@ function expenseCategories() {
   expensesList.forEach(e => { if (e.category) set.add(e.category) })
   return [...set]
 }
+// Category dropdown. "Others" reveals a box to type the category name.
+// Custom categories used before show up as normal options next time.
 function categoryField(id, value) {
+  const current = (value || '').trim()
+  const options = expenseCategories().filter(c => c !== 'Others')
+  const isListed = options.includes(current)
+  const isOther = current !== '' && !isListed // e.g. a literal "Others"
+  const typed = current === 'Others' ? '' : current
   return `
           <div class="form-group">
             <label for="${id}">Category</label>
-            <input type="text" id="${id}" list="${id}List" value="${escapeHtml(value || '')}" placeholder="Choose or type a new one">
-            <datalist id="${id}List">${expenseCategories().map(c => `<option value="${escapeHtml(c)}"></option>`).join('')}</datalist>
+            <select id="${id}" onchange="onExpenseCategoryChange('${id}')">
+              <option value=""${current === '' ? ' selected' : ''}>Select category</option>
+              ${options.map(c => `<option value="${escapeHtml(c)}"${c === current ? ' selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+              <option value="__other__"${isOther ? ' selected' : ''}>Others (specify)</option>
+            </select>
+            <input type="text" id="${id}Other" placeholder="Type the category name" value="${escapeHtml(isOther ? typed : '')}"
+                   style="display:${isOther ? 'block' : 'none'}; margin-top:8px;">
           </div>`
 }
 
+// Show the "type the category" box only when Others is chosen
+function onExpenseCategoryChange(id) {
+  const isOther = document.getElementById(id).value === '__other__'
+  const box = document.getElementById(id + 'Other')
+  box.style.display = isOther ? 'block' : 'none'
+  if (isOther) box.focus()
+}
+
+// The category to save: the chosen option, or the typed name when Others is chosen (blank = "Others")
+function readExpenseCategory(id) {
+  const v = document.getElementById(id).value
+  if (v === '__other__') return document.getElementById(id + 'Other').value.trim() || 'Others'
+  return v
+}
 // Chart instances to prevent reusing same canvas
 let expensesVsEarningsChartInstance = null
 let dailyExpensesChartInstance = null
@@ -612,7 +638,7 @@ async function addExpense() {
   const amount = parseFloat(document.getElementById('expenseAmount').value)
   const date = document.getElementById('expenseDate').value
   const description = document.getElementById('expenseDescription').value.trim()
-  const category = document.getElementById('expenseCategory').value.trim()
+  const category = readExpenseCategory('expenseCategory')
 
   if (!name || isNaN(amount) || amount <= 0 || !date) {
     showToast('Please fill all required fields with valid data', 'error')
@@ -709,7 +735,7 @@ async function updateExpense(expenseId) {
   const amount = parseFloat(document.getElementById('editExpenseAmount').value)
   const date = document.getElementById('editExpenseDate').value
   const description = document.getElementById('editExpenseDescription').value.trim()
-  const category = document.getElementById('editExpenseCategory').value.trim()
+  const category = readExpenseCategory('editExpenseCategory')
 
   if (!name || isNaN(amount) || amount <= 0 || !date) {
     showToast('Please fill all required fields with valid data', 'error')
@@ -1082,6 +1108,7 @@ function getLast12Months() {
 }
 
 // Make functions globally accessible
+window.onExpenseCategoryChange = onExpenseCategoryChange
 window.renderExpensesPage = renderExpensesPage
 window.showAddExpenseForm = showAddExpenseForm
 window.editExpense = editExpense

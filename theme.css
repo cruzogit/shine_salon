@@ -114,15 +114,23 @@ body {
   align-items: center;
   gap: 12px;
 }
+/* Icon badge next to the page title: glyph centered both ways */
 .page-header h2 > i, .page-header h2 > .fab, .page-header h2 > .fas {
-  width: 42px; height: 42px;
+  flex: 0 0 42px;
+  width: 42px !important; height: 42px !important;
+  min-width: 42px;
   border-radius: 12px;
   background: #ede9fe;
   color: #6d28d9 !important;
   -webkit-text-fill-color: #6d28d9;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 1.1rem;
+  display: inline-block !important;
+  text-align: center !important;
+  line-height: 42px !important;
+  font-size: 1.1rem !important;
+  padding: 0 !important;
+  margin: 0;
 }
+.page-header h2 > i::before, .page-header h2 > .fab::before, .page-header h2 > .fas::before { line-height: 42px; }
 
 /* ---------- Buttons ---------- */
 .btn, .page-actions .btn {
@@ -303,6 +311,46 @@ input[type="tel"], input[type="email"], input[type="date"], input[type="password
 .mobile-toggle-btn { background: #7c3aed; color: #fff; }
 .toast { border-radius: 12px; }
 
+/* ---------- Billing page: Create Bill / Bill History tabs + Refresh Staff ---------- */
+.page-actions:has(.billing-tabs) { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.billing-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: #f1eefb;
+  border: 1px solid #e6e0f8;
+  border-radius: 12px;
+  margin: 0;
+}
+.billing-tabs .tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  min-height: 40px;
+  margin: 0 !important;
+  padding: 0 18px;
+  border: none !important;
+  border-bottom: none !important;
+  border-radius: 9px;
+  background: transparent;
+  color: #64748b;
+  font-weight: 600;
+  font-size: 13.5px;
+  box-shadow: none;
+}
+.billing-tabs .tab-btn::before, .billing-tabs .tab-btn::after { display: none !important; content: none !important; }
+.billing-tabs .tab-btn:hover { color: #4c1d95; background: rgba(255, 255, 255, 0.6); }
+.billing-tabs .tab-btn.active {
+  background: #ffffff;
+  color: #6d28d9;
+  box-shadow: 0 1px 6px rgba(76, 29, 149, 0.18);
+}
+.billing-tabs .tab-btn.active i { color: #6d28d9; }
+/* Refresh Staff is the same height as the tab group (48px) and sits on the same line */
+.billing-tabs ~ .btn { height: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 0; }
 /* =====================================================================
    Tablet + phone layout (everything below 1200px)
    The sidebar turns into a slide-out drawer; styles.css gives that drawer

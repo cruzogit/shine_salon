@@ -306,7 +306,7 @@ let db = salonDb
           clickedElement.closest(".tab-btn")?.classList.add("active")
         } else {
           // Find the button that corresponds to the current tab
-          const activeBtn = document.querySelector(`[onclick*="switchBillingTab('${tab}')"]`)
+          const activeBtn = document.querySelector(`[onclick*="switchBillingTab('${tab}'"]`)
           if (activeBtn) {
             activeBtn.classList.add("active")
           }
@@ -446,7 +446,7 @@ let db = salonDb
                             </div>
                           </td>
                           <td style="padding: 1rem;">
-                            <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.8rem;">${escapeHtml(billLabel(bill))}</span>
+                            <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.8rem; white-space: nowrap; display: inline-block;">${escapeHtml(billLabel(bill))}</span>
                           </td>
                           <td style="padding: 1rem; color: #1e293b; font-weight: 500;">${escapeHtml(bill.clientName)}</td>
                           <td style="padding: 1rem; color: #64748b;">${escapeHtml(bill.staffName)}</td>

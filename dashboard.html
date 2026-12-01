@@ -91,9 +91,11 @@
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
             <div>
               <h3>Revenue Overview</h3>
-              <div id="revenueTotal" style="font-size:1.6rem; font-weight:700; color:#1e1b4b;">₹0</div>
+              <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;"><div id="revenueTotal" style="font-size:1.6rem; font-weight:700; color:#1e1b4b;">₹0</div><span id="revenueRange" style="color:#94a3b8; font-size:0.85rem;"></span></div>
             </div>
             <select id="monthsSelect" class="filter-input" onchange="renderRevenueChart()">
+              <option value="thismonth">This month (daily)</option>
+              <option value="lastmonth">Last month (daily)</option>
               <option value="6" selected>Last 6 months</option>
               <option value="12">Last 12 months</option>
             </select>

@@ -178,17 +178,37 @@ function render() {
 }
 
 function renderRevenueChart() {
-  const months = Number(document.getElementById('monthsSelect').value)
+  const mode = document.getElementById('monthsSelect').value
   const now = new Date()
   const labels = []
   const revenue = []
   const spend = []
-  for (let i = months - 1; i >= 0; i--) {
-    const s = new Date(now.getFullYear(), now.getMonth() - i, 1)
-    const e = new Date(now.getFullYear(), now.getMonth() - i + 1, 1)
-    labels.push(s.toLocaleDateString('en-US', { month: 'short', year: months > 6 ? '2-digit' : undefined }))
-    revenue.push(bills.filter(x => inRange(x.date, s, e)).reduce((t, x) => t + (Number(x.total) || 0), 0))
-    spend.push(expenses.filter(x => inRange(x.date, s, e)).reduce((t, x) => t + (Number(x.amount) || 0), 0))
+  const sumTotal = (list, a, b) => list.filter(x => inRange(x.date, a, b)).reduce((t, x) => t + (Number(x.total ?? x.amount) || 0), 0)
+
+  if (mode === 'thismonth' || mode === 'lastmonth') {
+    // Day-by-day view of one month (this month stops at today)
+    const base = new Date(now.getFullYear(), now.getMonth() - (mode === 'lastmonth' ? 1 : 0), 1)
+    const daysInMonth = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate()
+    const lastDay = mode === 'thismonth' ? now.getDate() : daysInMonth
+    for (let d = 1; d <= lastDay; d++) {
+      const s = new Date(base.getFullYear(), base.getMonth(), d)
+      const e = new Date(base.getFullYear(), base.getMonth(), d + 1)
+      labels.push(String(d))
+      revenue.push(sumTotal(bills, s, e))
+      spend.push(sumTotal(expenses, s, e))
+    }
+    document.getElementById('revenueRange').textContent =
+      base.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  } else {
+    const months = Number(mode)
+    for (let i = months - 1; i >= 0; i--) {
+      const s = new Date(now.getFullYear(), now.getMonth() - i, 1)
+      const e = new Date(now.getFullYear(), now.getMonth() - i + 1, 1)
+      labels.push(s.toLocaleDateString('en-US', { month: 'short', year: months > 6 ? '2-digit' : undefined }))
+      revenue.push(sumTotal(bills, s, e))
+      spend.push(sumTotal(expenses, s, e))
+    }
+    document.getElementById('revenueRange').textContent = `Last ${months} months`
   }
   const total = revenue.reduce((a, b) => a + b, 0)
   document.getElementById('revenueTotal').textContent = inr(total)
