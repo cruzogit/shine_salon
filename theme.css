@@ -90,6 +90,46 @@ body {
 .sidebar-user .name { font-weight: 600; font-size: 13px; line-height: 1.2; }
 .sidebar-user .role { font-size: 11px; color: #c4b5fd; }
 
+/* Key button in the sidebar user card */
+.sidebar-user .who { flex: 1; min-width: 0; }
+.sidebar-user .pw-btn {
+  width: 34px; height: 34px; flex-shrink: 0;
+  border: none; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e9defe; cursor: pointer; font-size: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.15s ease;
+}
+.sidebar-user .pw-btn:hover, .sidebar-user .pw-btn:focus-visible { background: rgba(255, 255, 255, 0.25); color: #ffffff; outline: none; }
+
+/* Change password dialog */
+.pw-overlay {
+  position: fixed; inset: 0; z-index: 5000;
+  background: rgba(15, 5, 40, 0.6);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.pw-dialog {
+  width: 100%; max-width: 420px; max-height: 94vh; overflow-y: auto;
+  background: #ffffff; border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(15, 5, 40, 0.45);
+  padding: 20px 22px 22px;
+}
+.pw-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.pw-head h3 { margin: 0; font-size: 1.1rem; color: #1e1b4b; display: flex; align-items: center; gap: 10px; }
+.pw-head h3 i { color: #7c3aed; }
+.pw-close { border: none; background: transparent; font-size: 26px; line-height: 1; color: #64748b; cursor: pointer; padding: 4px 8px; }
+.pw-dialog form label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: 13.5px; color: #1e1b4b; }
+.pw-dialog form input[type="password"], .pw-dialog form input[type="text"] {
+  width: 100%; height: 44px; padding: 0 14px; box-sizing: border-box;
+  border: 1px solid #e2dcf7; border-radius: 10px; font-size: 15px; background: #fff; color: #1e1b4b;
+}
+.pw-dialog form label.pw-show { display: flex; align-items: center; gap: 8px; font-weight: 500; color: #475569; margin-top: 12px; cursor: pointer; }
+.pw-dialog form label.pw-show input { width: 16px; height: 16px; min-height: 0; accent-color: #7c3aed; }
+.pw-hint { font-weight: 400; color: #94a3b8; }
+.pw-error { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fee2e2; color: #b91c1c; font-size: 13.5px; }
+.pw-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.pw-actions .btn { min-width: 110px; }
 /* ---------- Layout ---------- */
 .main-content {
   margin-left: 250px;
@@ -471,4 +511,37 @@ input[type="tel"], input[type="email"], input[type="date"], input[type="password
 /* Large tablets in landscape (about 1024-1200px) keep two columns of charts when there is room */
 @media (min-width: 900px) and (max-width: 1200px) {
   .charts-grid { grid-template-columns: repeat(2, 1fr) !important; }
+}
+
+/* ---------- No blue from the browser: autofill tint and dropdown highlight ---------- */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #1e1b4b !important;
+  caret-color: #1e1b4b;
+  transition: background-color 9999s ease-in-out 0s;
+}
+select, select:focus, select:active { background-color: #ffffff; color: #1e1b4b; }
+select option:checked { background: #ede9fe linear-gradient(#ede9fe, #ede9fe); color: #4c1d95; }
+::selection { background: #ddd6fe; color: #1e1b4b; }
+
+/* Modern browsers (Chrome 135+) let the open dropdown list be styled: purple highlight instead of the blue one */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { padding-right: 10px; }
+  ::picker(select) {
+    border: 1px solid #e2dcf7;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 12px 32px rgba(76, 29, 149, 0.18);
+    padding: 6px;
+  }
+  select option { padding: 9px 12px; border-radius: 8px; color: #1e1b4b; background: transparent; }
+  select option:hover, select option:focus { background: #f5f3ff; color: #4c1d95; }
+  select option:checked { background: #ede9fe; color: #4c1d95; font-weight: 600; }
+  select option::checkmark { color: #7c3aed; }
 }

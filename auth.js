@@ -213,9 +213,10 @@
         sessionStorage.setItem('salon_user_email', user.email || '')
         sessionStorage.setItem('userSession', JSON.stringify({ id: user.id, username: username, role: roleForUser(user) }))
       } else {
-        cacheClear()
-        ['salon_user_authenticated', 'salon_user_role', 'salon_user_id', 'salon_user_email', 'userSession']
-          .forEach(function (k) { sessionStorage.removeItem(k) })
+        cacheClear();
+        // (the semicolon above matters: a line starting with "[" would otherwise be read as an index into cacheClear()'s result)
+        const sessionKeys = ['salon_user_authenticated', 'salon_user_role', 'salon_user_id', 'salon_user_email', 'userSession'];
+        sessionKeys.forEach(function (k) { sessionStorage.removeItem(k) });
       }
     } catch (_) {}
   }
@@ -302,7 +303,29 @@
   }
   window.loadXLSX = loadXLSX
 
+  // Admin changes their own password. The current password is checked first (by signing in again),
+  // then the new one is saved in Supabase Auth. The session stays signed in.
+  async function changePassword(currentPassword, newPassword) {
+    const sess = await sb.auth.getSession()
+    const user = sess.data && sess.data.session ? sess.data.session.user : null
+    if (!user) throw new Error('You are not signed in. Please log in again.')
+    if (roleForUser(user) !== 'admin') throw new Error('Only the administrator can change the password.')
+    if (!currentPassword) throw new Error('Enter your current password.')
+    if (!newPassword || newPassword.length < 8) throw new Error('The new password must be at least 8 characters long.')
+    if (newPassword === currentPassword) throw new Error('The new password must be different from the current one.')
+
+    const check = await sb.auth.signInWithPassword({ email: user.email, password: currentPassword })
+    if (check.error) {
+      const wrong = new Error('The current password is not correct.')
+      wrong.code = 'salon/wrong-current'
+      throw wrong
+    }
+    const res = await sb.auth.updateUser({ password: newPassword })
+    if (res.error) throw res.error
+  }
+
   window.salonAuth = {
+    changePassword: changePassword,
     ADMIN_EMAIL: ADMIN_EMAIL,
     ready: ready,
     login: login,
