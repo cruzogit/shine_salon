@@ -1,0 +1,110 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monthly Message - Salon Billing System</title>
+  <style>
+    @media (max-width: 1024px) {
+      .navbar { transform: translateX(-100%) !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+      .mobile-header-bar { display: flex !important; visibility: visible !important; opacity: 1 !important; }
+      .main-content { margin-left: 0 !important; width: 100% !important; padding-top: 80px !important; }
+      #navbarToggle { display: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="auth.js"></script>
+  <link rel="stylesheet" href="theme.css" />
+  <script src="theme.js" defer></script>
+</head>
+
+<body>
+  <div class="dashboard">
+    <div id="navbarOverlay" class="navbar-overlay" onclick="toggleNavbar()"></div>
+
+    <nav class="navbar" id="mainNavbar">
+      <div class="navbar-brand">
+        <div class="logo-container">
+          <div class="logo-feather"></div>
+          <div class="logo-text">
+            <span class="logo-main">SILK & SHINE</span>
+            <span class="logo-sub">UNISEX SALON</span>
+          </div>
+        </div>
+      </div>
+      <div class="navbar-menu">
+        <a href="dashboard.html" class="nav-btn"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="index.html" class="nav-btn"><i class="fas fa-chart-bar"></i> Reports & Analytics</a>
+        <a href="bill.html" class="nav-btn"><i class="fas fa-receipt"></i> Billing</a>
+        <a href="customer.html" class="nav-btn"><i class="fas fa-users"></i> Customer Management</a>
+        <a href="expenses.html" class="nav-btn"><i class="fas fa-money-bill"></i> Expenses</a>
+        <a href="services.html" class="nav-btn"><i class="fas fa-cut"></i> Services</a>
+        <a href="products.html" class="nav-btn"><i class="fas fa-box"></i> Products</a>
+        <a href="staff.html" class="nav-btn" id="staffManagementBtn" style="display: none;"><i class="fas fa-users"></i> Staff Management</a>
+        <a href="#" class="nav-btn" onclick="return handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </nav>
+
+    <header class="mobile-header-bar">
+      <button id="mobileToggleBtn" class="mobile-toggle-btn" onclick="toggleNavbar()" aria-label="Toggle navigation">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="mobile-header-title"><i class="fab fa-whatsapp"></i> <span>Monthly Message</span></div>
+    </header>
+
+    <div class="main-content">
+      <div class="page-header">
+        <h2><i class="fab fa-whatsapp"></i> Monthly Message <span id="monthLabel" style="font-size:1rem; color:#64748b; font-weight:400;"></span></h2>
+        <div class="page-actions">
+          <div class="filter-group">
+            <a href="customer.html" class="btn btn-secondary" style="text-decoration:none;"><i class="fas fa-arrow-left"></i> Customers</a>
+            <button class="btn btn-secondary" onclick="loadData()"><i class="fas fa-sync"></i> Refresh</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:white; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.08); padding:1.25rem; margin-bottom:1.25rem;">
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; margin-bottom:0.75rem;">
+          <label for="templateSelect" style="font-weight:600;">Template</label>
+          <select id="templateSelect" class="filter-input" onchange="onTemplateChange()" style="min-width:220px;"></select>
+          <button class="btn btn-secondary btn-sm" onclick="newTemplate()"><i class="fas fa-plus"></i> New template</button>
+          <button class="btn btn-secondary btn-sm" id="updateTemplateBtn" onclick="updateTemplate()"><i class="fas fa-save"></i> Save changes</button>
+          <button class="btn btn-secondary btn-sm" id="renameTemplateBtn" onclick="renameTemplate()"><i class="fas fa-pen"></i> Rename</button>
+          <button class="btn btn-danger btn-sm" id="deleteTemplateBtn" onclick="deleteTemplate()"><i class="fas fa-trash"></i> Delete</button>
+        </div>
+        <p style="color:#64748b; font-size:0.85rem; margin:0 0 0.5rem;">Use <code>{name}</code> for the customer's name and <code>{lastVisit}</code> for their last visit date. Templates are shared with everyone who uses the app.</p>
+        <textarea id="messageTemplate" rows="7" oninput="onTextEdited()" style="width:100%; padding:0.75rem; border:1px solid #e2e8f0; border-radius:8px; font-family:inherit;"></textarea>
+        <div id="templateHint" style="margin-top:0.5rem; font-size:0.85rem; color:#64748b;"></div>
+      </div>
+      <div style="background:white; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.08); overflow:hidden;">
+        <div style="padding:1rem 1.25rem; border-bottom:1px solid #e2e8f0; display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+            <select class="filter-input" onchange="setAudience(this.value)">
+              <option value="all">All customers</option>
+              <option value="active">Active (visited in last 90 days)</option>
+              <option value="overdue">Overdue (90+ days)</option>
+            </select>
+            <div class="search-container"><i class="fas fa-search"></i><input type="text" placeholder="Search name or mobile..." oninput="onSearch(this.value)"></div>
+            <span id="summary" style="color:#64748b;"></span>
+          </div>
+          <button class="btn btn-success" id="sendNextBtn" onclick="sendNext()"><i class="fab fa-whatsapp"></i> Send to next pending</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" style="width:100%;">
+            <thead><tr><th>Customer</th><th>Last visit</th><th>Visits</th><th>This month</th><th>Action</th></tr></thead>
+            <tbody id="customerBody"><tr><td colspan="5" style="text-align:center; padding:2rem;">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <p style="color:#64748b; font-size:0.85rem; margin-top:1rem;">
+        Each Send button opens WhatsApp with the message ready - press Send in WhatsApp. Customers are marked "Sent" for the current month, and the list starts fresh next month.
+      </p>
+    </div>
+  </div>
+  <script src="monthly.js"></script>
+</body>
+
+</html>

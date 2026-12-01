@@ -1,0 +1,92 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Services - Salon Billing System</title>
+  <style>
+    @media (max-width: 1024px) {
+      .navbar { transform: translateX(-100%) !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+      .mobile-header-bar { display: flex !important; visibility: visible !important; opacity: 1 !important; }
+      .main-content { margin-left: 0 !important; width: 100% !important; padding-top: 80px !important; }
+      #navbarToggle { display: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="auth.js"></script>
+  <link rel="stylesheet" href="theme.css" />
+  <script src="theme.js" defer></script>
+</head>
+
+<body data-kind="services">
+  <div class="dashboard">
+    <div id="navbarOverlay" class="navbar-overlay" onclick="toggleNavbar()"></div>
+
+    <nav class="navbar" id="mainNavbar">
+      <div class="navbar-brand">
+        <div class="logo-container">
+          <div class="logo-feather"></div>
+          <div class="logo-text">
+            <span class="logo-main">SILK & SHINE</span>
+            <span class="logo-sub">UNISEX SALON</span>
+          </div>
+        </div>
+      </div>
+      <div class="navbar-menu">
+        <a href="dashboard.html" class="nav-btn"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="index.html" class="nav-btn"><i class="fas fa-chart-bar"></i> Reports & Analytics</a>
+        <a href="bill.html" class="nav-btn"><i class="fas fa-receipt"></i> Billing</a>
+        <a href="customer.html" class="nav-btn"><i class="fas fa-users"></i> Customer Management</a>
+        <a href="expenses.html" class="nav-btn"><i class="fas fa-money-bill"></i> Expenses</a>
+        <a href="services.html" class="nav-btn active"><i class="fas fa-cut"></i> Services</a>
+        <a href="products.html" class="nav-btn"><i class="fas fa-box"></i> Products</a>
+        <a href="staff.html" class="nav-btn" id="staffManagementBtn" style="display: none;"><i class="fas fa-users"></i> Staff Management</a>
+        <a href="#" class="nav-btn" onclick="return handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </nav>
+
+    <header class="mobile-header-bar">
+      <button id="mobileToggleBtn" class="mobile-toggle-btn" onclick="toggleNavbar()" aria-label="Toggle navigation">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="mobile-header-title"><i class="fas fa-cut"></i> <span>Services</span></div>
+    </header>
+
+    <div class="main-content">
+      <div class="page-header">
+        <h2><i class="fas fa-cut"></i> Services</h2>
+        <div class="page-actions">
+          <div class="filter-group">
+            <select id="categoryFilter" class="filter-input" onchange="onCategoryChange(this.value)"><option value="">All categories</option></select>
+            <div class="search-container">
+              <i class="fas fa-search"></i>
+              <input type="text" placeholder="Search..." oninput="onSearch(this.value)">
+            </div>
+            <button class="btn btn-secondary" onclick="loadItems()"><i class="fas fa-sync"></i> Refresh</button>
+            <button class="btn btn-success" onclick="showItemForm()"><i class="fas fa-plus"></i> Add Service</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="catalogStats" style="display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1rem;"></div>
+
+      <div style="background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); overflow: hidden;">
+        <div style="padding: 1rem 1.5rem; border-bottom: 1px solid #e2e8f0; color: #64748b;" id="itemCount">Loading...</div>
+        <div style="overflow-x: auto;">
+          <table class="data-table" style="width: 100%;">
+            <thead>
+              <tr><th>Service</th><th>Category</th><th>Duration</th><th>Price</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="itemTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="catalog.js"></script>
+</body>
+
+</html>

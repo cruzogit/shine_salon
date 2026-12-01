@@ -1,0 +1,980 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Management - Salon Billing System</title>
+  <style>
+    /* Critical CSS to prevent flash of old navigator on mobile */
+    @media (max-width: 1024px) {
+      .navbar {
+        transform: translateX(-100%) !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+
+      .mobile-header-bar {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+
+      .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        padding-top: 80px !important;
+      }
+
+      #navbarToggle {
+        display: none !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="auth.js"></script>
+  <script src="customer.js"></script>
+  <script>
+    // Check authentication and setup role-based navigation on page load
+    window.addEventListener('load', function () {
+        // Verified Supabase Auth session (redirects to index.html if signed out)
+        salonAuth.guard().then(function () { setupRoleBasedNavigation(); })
+      })
+
+    // Setup role-based navigation
+    function setupRoleBasedNavigation() {
+      const userRole = sessionStorage.getItem('salon_user_role');
+      const staffManagementBtn = document.getElementById('staffManagementBtn');
+
+      console.log('🔐 Setting up role-based navigation for role:', userRole);
+      console.log('👥 Staff management button found:', !!staffManagementBtn);
+
+      if (userRole === 'admin') {
+        // Admin can see all menu items including staff management
+        if (staffManagementBtn) {
+          staffManagementBtn.style.display = 'block';
+          console.log('✅ Admin: Staff management button shown');
+        } else {
+          console.warn('⚠️ Staff management button not found for admin');
+        }
+      } else if (userRole === 'staff') {
+        // Staff cannot see staff management
+        if (staffManagementBtn) {
+          staffManagementBtn.style.display = 'none';
+          console.log('✅ Staff: Staff management button hidden');
+        } else {
+          console.warn('⚠️ Staff management button not found for staff');
+        }
+      } else {
+        console.warn('⚠️ Unknown role:', userRole);
+        // Default: hide staff management for unknown roles
+        if (staffManagementBtn) {
+          staffManagementBtn.style.display = 'none';
+        }
+      }
+    }
+
+    // Toggle Navbar Function
+    function toggleNavbar() {
+      const navbar = document.getElementById('mainNavbar');
+      const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+      const overlay = document.getElementById('navbarOverlay');
+
+      if (!navbar) return;
+
+      const isShowing = navbar.classList.contains('show');
+
+      if (isShowing) {
+        // Hide navbar
+        navbar.classList.remove('show');
+        navbar.classList.add('hidden');
+        if (mobileToggleBtn) mobileToggleBtn.classList.remove('active');
+        if (overlay) overlay.classList.remove('active');
+      } else {
+        // Show navbar
+        navbar.classList.remove('hidden');
+        navbar.classList.add('show');
+        if (mobileToggleBtn) mobileToggleBtn.classList.add('active');
+        if (overlay) overlay.classList.add('active');
+      }
+    }
+
+    // Close navbar when clicking on a nav link (mobile)
+    function setupNavbarCloseOnClick() {
+      const navLinks = document.querySelectorAll('.nav-btn');
+      navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          // Only close on mobile/tablet
+          if (window.innerWidth <= 1024) {
+            toggleNavbar();
+          }
+        });
+      });
+    }
+
+    // Initialize navbar toggle on page load
+    window.addEventListener('DOMContentLoaded', function () {
+      // Setup navbar close on click
+      setTimeout(() => {
+        setupNavbarCloseOnClick();
+      }, 500);
+
+      // Close navbar on window resize if it's desktop size
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (window.innerWidth > 1024) {
+            const navbar = document.getElementById('mainNavbar');
+            const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+            const overlay = document.getElementById('navbarOverlay');
+
+            // On desktop, always show navbar
+            if (navbar) {
+              navbar.classList.remove('hidden', 'show');
+            }
+            if (mobileToggleBtn) mobileToggleBtn.classList.remove('active');
+            if (overlay) overlay.classList.remove('active');
+          }
+        }, 250);
+      });
+    });
+
+    // Make toggleNavbar globally accessible
+    window.toggleNavbar = toggleNavbar;
+  </script>
+  <link rel="stylesheet" href="theme.css" />
+  <script src="theme.js" defer></script>
+</head>
+
+<body>
+  <div class="dashboard">
+    <!-- Navbar Overlay (for mobile) -->
+    <div id="navbarOverlay" class="navbar-overlay" onclick="toggleNavbar()"></div>
+
+    <nav class="navbar" id="mainNavbar">
+      <div class="navbar-brand">
+        <div class="logo-container">
+          <div class="logo-feather"></div>
+          <div class="logo-text">
+            <span class="logo-main">SILK & SHINE</span>
+            <span class="logo-sub">UNISEX SALON</span>
+          </div>
+        </div>
+      </div>
+      <div class="navbar-menu">
+        <a href="dashboard.html" class="nav-btn"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="index.html" class="nav-btn">
+          <i class="fas fa-chart-bar"></i> Reports & Analytics
+        </a>
+        <a href="bill.html" class="nav-btn">
+          <i class="fas fa-receipt"></i> Billing
+        </a>
+        <a href="customer.html" class="nav-btn active">
+          <i class="fas fa-users"></i> Customer Management
+        </a>
+        <a href="expenses.html" class="nav-btn">
+          <i class="fas fa-money-bill"></i> Expenses
+        </a>
+        <a href="services.html" class="nav-btn">
+          <i class="fas fa-cut"></i> Services
+        </a>
+        <a href="products.html" class="nav-btn">
+          <i class="fas fa-box"></i> Products
+        </a>
+        <a href="staff.html" class="nav-btn" id="staffManagementBtn" style="display: none;">
+          <i class="fas fa-users"></i> Staff Management
+        </a>
+        <a href="#" class="nav-btn" onclick="handleLogout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+      </div>
+    </nav>
+
+    <!-- Mobile Header Bar -->
+    <header class="mobile-header-bar">
+      <button id="mobileToggleBtn" class="mobile-toggle-btn" onclick="toggleNavbar()" aria-label="Toggle navigation">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="mobile-header-title">
+        <i class="fas fa-users"></i>
+        <span>Customer Management</span>
+      </div>
+    </header>
+
+    <div class="main-content">
+      <div class="page-header">
+        <h2><i class="fas fa-users"></i> Customer Management</h2>
+        <div class="page-actions">
+          <div class="filter-group">
+            <div class="search-container">
+              <i class="fas fa-search"></i>
+              <input type="text" id="searchInput" placeholder="Search by name or mobile..." oninput="filterCustomers()">
+            </div>
+            <select id="filterByDate" class="filter-input" onchange="filterCustomers()">
+              <option value="today" selected>Today</option>
+              <option value="lastday">Last Day</option>
+              <option value="thismonth">This Month</option>
+              <option value="lastmonth">Last Month</option>
+              <option value="overdue">Overdue (3+ months)</option>
+              <option value="all">All Customers</option>
+            </select>
+            <button class="btn btn-secondary" onclick="refreshCustomerData()">
+              <i class="fas fa-sync"></i> Refresh
+            </button>
+            <a href="monthly.html" class="btn btn-success" style="text-decoration:none;"><i class="fab fa-whatsapp"></i> Monthly Message</a>
+            <button class="btn btn-primary" onclick="exportCustomers()">
+              <i class="fas fa-download"></i> Export
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Statistics Cards -->
+      <div class="stats-grid" id="customerStats">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-label">Total Customers</div>
+            <div class="stat-value" id="totalCustomers">0</div>
+            <div class="stat-subtext">All time customers</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-calendar-day"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-label">New This Month</div>
+            <div class="stat-value" id="newThisMonth">0</div>
+            <div class="stat-subtext">New customers</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-label">Due for Visit</div>
+            <div class="stat-value" id="dueForVisit">0</div>
+            <div class="stat-subtext">3+ months overdue</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-rupee-sign"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value" id="totalRevenue">₹0</div>
+            <div class="stat-subtext">From all customers</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer List Table -->
+      <div class="table-card">
+        <div class="table-header">
+          <h3><i class="fas fa-list"></i> Customer List</h3>
+          <div class="table-actions">
+            <div class="customer-count">
+              <i class="fas fa-info-circle"></i>
+              <span id="customerCount">0 customers found</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table" id="customerTable">
+            <thead>
+              <tr>
+                <th><i class="fas fa-user"></i> Customer</th>
+                <th><i class="fas fa-phone"></i> Contact</th>
+                <th><i class="fas fa-calendar"></i> Last Visit</th>
+                <th><i class="fas fa-receipt"></i> Total Bills</th>
+                <th><i class="fas fa-rupee-sign"></i> Total Spent</th>
+                <th><i class="fas fa-bell"></i> Status</th>
+                <th><i class="fas fa-cogs"></i> Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customerTableBody">
+              <!-- Customer data will be populated here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Details Modal -->
+  <div id="customerModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fas fa-user"></i> Customer Details</h2>
+        <button class="modal-close" onclick="closeCustomerModal()">×</button>
+      </div>
+      <div class="modal-body" id="customerModalBody">
+        <!-- Customer details will be populated here -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeCustomerModal()">Close</button>
+        <button class="btn btn-primary" onclick="shareCustomerViaWhatsApp()">
+          <i class="fab fa-whatsapp"></i> Share on WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Share Modal -->
+  <div id="whatsappModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fab fa-whatsapp"></i> Share on WhatsApp</h2>
+        <button class="modal-close" onclick="closeWhatsAppModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="whatsapp-message-preview">
+          <h4>Message Preview:</h4>
+          <div class="message-content" id="whatsappMessageContent">
+            <!-- Message content will be populated here -->
+          </div>
+        </div>
+        <div class="whatsapp-actions">
+          <button class="btn btn-success" onclick="sendWhatsAppMessage()">
+            <i class="fab fa-whatsapp"></i> Send Message
+          </button>
+          <button class="btn btn-secondary" onclick="copyMessageToClipboard()">
+            <i class="fas fa-copy"></i> Copy Message
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    /* Customer Management Specific Styles */
+    .search-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-container i {
+      position: absolute;
+      left: 12px;
+      color: var(--text-light);
+      z-index: 1;
+    }
+
+    .search-container input {
+      padding-left: 40px;
+      width: 300px;
+    }
+
+    .customer-count {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-light);
+      font-size: 14px;
+    }
+
+    .customer-row {
+      transition: all 0.3s ease;
+    }
+
+    .customer-row:hover {
+      background: var(--bg-light);
+      transform: scale(1.01);
+    }
+
+    .customer-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .customer-name {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .customer-id {
+      font-size: 12px;
+      color: var(--text-light);
+      background: var(--bg-light);
+      padding: 2px 8px;
+      border-radius: 12px;
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .contact-mobile {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .contact-email {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .last-visit {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .visit-date {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .visit-days-ago {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .billing-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .bill-count {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .total-spent {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 16px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-active {
+      background: rgba(67, 233, 123, 0.15);
+      color: #2d8659;
+    }
+
+    .status-overdue {
+      background: rgba(255, 107, 107, 0.15);
+      color: #c41e3a;
+    }
+
+    .status-new {
+      background: rgba(79, 172, 254, 0.15);
+      color: #0052a3;
+    }
+
+    .customer-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .action-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-view {
+      background: var(--info);
+      color: white;
+    }
+
+    .btn-whatsapp {
+      background: #25d366;
+      color: white;
+    }
+
+    .btn-remind {
+      background: var(--warning);
+      color: white;
+    }
+
+    .whatsapp-message-preview {
+      background: #f0f9ff;
+      border: 1px solid #0ea5e9;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .whatsapp-message-preview h4 {
+      color: #0369a1;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    .message-content {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #e0e7ff;
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .whatsapp-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn-success {
+      background: #25d366;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-success:hover {
+      background: #128c7e;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-light);
+    }
+
+    .empty-state i {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      opacity: 0.3;
+      display: block;
+    }
+
+    .empty-state h3 {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      font-size: 1rem;
+      margin-bottom: 30px;
+    }
+
+    .overdue-indicator {
+      position: relative;
+    }
+
+    .overdue-indicator::after {
+      content: '!';
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #ff4444;
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+      .search-container input {
+        width: 200px;
+      }
+
+      .customer-actions {
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .action-btn {
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+
+      .whatsapp-actions {
+        flex-direction: column;
+      }
+    }
+
+    /* Navbar Toggle Styles */
+    .navbar-toggle {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1001;
+      width: 50px;
+      height: 50px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ffa502 0%, #ff8c00 100%);
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(255, 165, 2, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .navbar-toggle:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(255, 165, 2, 0.4);
+    }
+
+    .navbar-toggle:active {
+      transform: scale(0.95);
+    }
+
+    .navbar-toggle i {
+      transition: transform 0.3s ease;
+    }
+
+    .navbar-toggle.active i {
+      transform: rotate(90deg);
+    }
+
+    /* Navbar Toggle States */
+    .navbar {
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    /* Show toggle button on mobile/tablet */
+    @media (max-width: 1024px) {
+      .navbar-toggle {
+        display: flex;
+      }
+
+      /* Navbar hidden by default on mobile */
+      .navbar {
+        transform: translateX(-100%);
+        opacity: 0;
+        pointer-events: none;
+        /* Ensure column layout when shown */
+        flex-direction: column !important;
+        width: 280px !important;
+        height: 100vh !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        border-right: 1px solid var(--border-light) !important;
+        border-bottom: none !important;
+        padding: 2rem 0 !important;
+      }
+
+      /* Navbar visible when toggled - column layout */
+      .navbar.show {
+        transform: translateX(0);
+        opacity: 1;
+        pointer-events: auto;
+        flex-direction: column !important;
+        z-index: 1000 !important;
+      }
+
+      .navbar.hidden {
+        transform: translateX(-100%);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* Ensure navbar-brand stays in column */
+      .navbar.show .navbar-brand {
+        flex-direction: column !important;
+        margin-bottom: 3rem !important;
+        padding: 0 2rem !important;
+      }
+
+      /* Ensure navbar-menu stays in column */
+      .navbar.show .navbar-menu {
+        flex-direction: column !important;
+        gap: 12px !important;
+        align-items: stretch !important;
+        width: 100% !important;
+        padding: 0 1.5rem !important;
+        overflow-x: visible !important;
+        flex-wrap: wrap !important;
+      }
+
+      /* Ensure nav buttons are full width in column */
+      .navbar.show .nav-btn {
+        width: 100% !important;
+        padding: 16px 20px !important;
+        font-size: 15px !important;
+        justify-content: flex-start !important;
+        border-left: 4px solid transparent !important;
+        border-bottom: none !important;
+      }
+
+      .navbar.show .nav-btn.active {
+        border-left: 4px solid var(--primary) !important;
+        border-bottom: none !important;
+      }
+
+      .navbar.show .nav-btn.active::before {
+        display: block !important;
+      }
+
+      /* Logo container in column */
+      .navbar.show .logo-container {
+        flex-direction: column !important;
+        gap: 12px !important;
+      }
+
+      .navbar.show .logo-feather {
+        width: 50px !important;
+        height: 50px !important;
+      }
+
+      .navbar.show .logo-main {
+        font-size: 18px !important;
+      }
+
+      .navbar.show .logo-sub {
+        font-size: 9px !important;
+      }
+
+      /* Add overlay when navbar is open on mobile */
+      .navbar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 99;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .navbar-overlay.active {
+        display: block;
+        opacity: 1;
+      }
+
+      /* Adjust main content when navbar is hidden */
+      .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        padding: 1.5rem !important;
+        padding-top: 80px !important;
+        /* Space for mobile header */
+      }
+
+      /* Page Header Mobile */
+      .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .page-header h2 {
+        display: none;
+        /* Hide on mobile - shown in mobile-header-bar */
+      }
+
+      .page-actions {
+        width: 100%;
+      }
+
+      .filter-group {
+        width: 100%;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .search-container {
+        width: 100%;
+      }
+
+      .search-container input {
+        width: 100% !important;
+      }
+
+      .filter-input {
+        width: 100%;
+      }
+
+      .page-actions .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      /* Stats Grid Mobile */
+      .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .stat-card {
+        padding: 1.5rem;
+      }
+
+      /* Table Mobile */
+      .table-card {
+        padding: 1rem;
+        overflow-x: auto;
+      }
+
+      .table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .data-table {
+        min-width: 800px;
+        font-size: 13px;
+      }
+
+      .data-table th,
+      .data-table td {
+        padding: 10px 8px;
+      }
+
+      /* Ensure all icons are visible on mobile */
+      .nav-btn i,
+      .btn i,
+      .tab-btn i,
+      .stat-icon i,
+      .search-container i,
+      i.fas,
+      i.far,
+      i.fab {
+        display: inline-block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+
+      .stat-icon {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .main-content {
+        padding: 1rem;
+        padding-top: 80px;
+      }
+
+      .stat-card {
+        padding: 1rem;
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .stat-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+      }
+
+      .data-table {
+        font-size: 12px;
+      }
+
+      .data-table th,
+      .data-table td {
+        padding: 8px 6px;
+      }
+    }
+
+    /* Enhanced colors for totals cards */
+    #customerStats .stat-card {
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+    }
+
+    #customerStats .stat-card .stat-value {
+      font-weight: 800;
+    }
+
+    #customerStats .stat-card:nth-child(1) .stat-icon {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    #customerStats .stat-card:nth-child(1) .stat-value {
+      color: #0ea5e9;
+    }
+
+    #customerStats .stat-card:nth-child(2) .stat-icon {
+      background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+
+    #customerStats .stat-card:nth-child(2) .stat-value {
+      color: #16a34a;
+    }
+
+    #customerStats .stat-card:nth-child(3) .stat-icon {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    #customerStats .stat-card:nth-child(3) .stat-value {
+      color: #ef4444;
+    }
+
+    #customerStats .stat-card:nth-child(4) .stat-icon {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    #customerStats .stat-card:nth-child(4) .stat-value {
+      color: #6d28d9;
+    }
+  </style>
+</body>
+
+</html>

@@ -1,0 +1,7 @@
+﻿# Local tooling / one-off scripts that should not be published
+.claude/
+migrate.html
+*.log
+.DS_Store
+Thumbs.db
+node_modules/

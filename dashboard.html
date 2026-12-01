@@ -1,0 +1,119 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Salon Billing System</title>
+  <style>
+    @media (max-width: 1024px) {
+      .navbar { transform: translateX(-100%) !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+      .mobile-header-bar { display: flex !important; visibility: visible !important; opacity: 1 !important; }
+      .main-content { margin-left: 0 !important; width: 100% !important; padding-top: 80px !important; }
+      #navbarToggle { display: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <script src="auth.js"></script>
+  <link rel="stylesheet" href="theme.css" />
+  <script src="theme.js" defer></script>
+</head>
+
+<body>
+  <div class="dashboard">
+    <div id="navbarOverlay" class="navbar-overlay" onclick="toggleNavbar()"></div>
+
+    <nav class="navbar" id="mainNavbar">
+      <div class="navbar-brand">
+        <div class="logo-container">
+          <div class="logo-feather"></div>
+          <div class="logo-text">
+            <span class="logo-main">SILK & SHINE</span>
+            <span class="logo-sub">UNISEX SALON</span>
+          </div>
+        </div>
+      </div>
+      <div class="navbar-menu">
+        <a href="dashboard.html" class="nav-btn active"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="index.html" class="nav-btn"><i class="fas fa-chart-bar"></i> Reports & Analytics</a>
+        <a href="bill.html" class="nav-btn"><i class="fas fa-receipt"></i> Billing</a>
+        <a href="customer.html" class="nav-btn"><i class="fas fa-users"></i> Customer Management</a>
+        <a href="expenses.html" class="nav-btn"><i class="fas fa-money-bill"></i> Expenses</a>
+        <a href="services.html" class="nav-btn"><i class="fas fa-cut"></i> Services</a>
+        <a href="products.html" class="nav-btn"><i class="fas fa-box"></i> Products</a>
+        <a href="staff.html" class="nav-btn" id="staffManagementBtn" style="display: none;"><i class="fas fa-users"></i> Staff Management</a>
+        <a href="#" class="nav-btn" onclick="return handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </nav>
+
+    <header class="mobile-header-bar">
+      <button id="mobileToggleBtn" class="mobile-toggle-btn" onclick="toggleNavbar()" aria-label="Toggle navigation">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="mobile-header-title"><i class="fas fa-th-large"></i> <span>Dashboard</span></div>
+    </header>
+
+    <div class="main-content">
+      <style>
+        .chg { font-weight: 600; font-size: 0.8rem; }
+        .chg.up { color: #16a34a; } .chg.down { color: #dc2626; } .chg.flat { color: #94a3b8; }
+        #topCards, #bottomCards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+        @media (max-width: 1200px) { #topCards, #bottomCards { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { #topCards, #bottomCards { grid-template-columns: 1fr; } }
+        .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin: 1rem 0; }
+        .dash-card { background: #fff; border: 1px solid #efeaff; border-radius: 16px; box-shadow: var(--shadow); padding: 1.1rem 1.25rem; }
+        .dash-card h3 { margin: 0; font-size: 1rem; color: #1e1b4b; font-weight: 600; }
+        @media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } }
+      </style>
+      <div class="page-header">
+        <h2><i class="fas fa-th-large"></i> Dashboard <span style="font-size:0.9rem; color:#64748b; font-weight:400;">Salon performance at a glance</span></h2>
+        <div class="page-actions">
+          <div class="filter-group">
+            <select id="periodSelect" class="filter-input" onchange="render()">
+              <option value="today">Today</option>
+              <option value="last7" selected>Last 7 days</option>
+              <option value="thismonth">This Month</option>
+              <option value="lastmonth">Last Month</option>
+              <option value="year">This Year</option>
+            </select>
+            <button class="btn btn-secondary" onclick="loadAll()"><i class="fas fa-sync"></i> Refresh</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="topCards"></div>
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+            <div>
+              <h3>Revenue Overview</h3>
+              <div id="revenueTotal" style="font-size:1.6rem; font-weight:700; color:#1e1b4b;">₹0</div>
+            </div>
+            <select id="monthsSelect" class="filter-input" onchange="renderRevenueChart()">
+              <option value="6" selected>Last 6 months</option>
+              <option value="12">Last 12 months</option>
+            </select>
+          </div>
+          <div style="position:relative; height:260px; margin-top:0.5rem;"><canvas id="revenueChart"></canvas></div>
+        </div>
+        <div class="dash-card">
+          <h3>Service Category <span style="color:#94a3b8; font-weight:400; font-size:0.8rem;">(by revenue, selected period)</span></h3>
+          <div style="position:relative; height:170px; margin:0.75rem 0;">
+            <canvas id="serviceChart"></canvas>
+            <div id="serviceEmpty" style="display:none; text-align:center; padding:3rem 0; color:#94a3b8;">No items billed in this period</div>
+          </div>
+          <div id="serviceLegend"></div>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="bottomCards"></div>
+    </div>
+  </div>
+  <script src="dashboard.js"></script>
+</body>
+
+</html>

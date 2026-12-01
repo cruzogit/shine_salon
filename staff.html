@@ -1,0 +1,2019 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Management - Salon Billing System</title>
+    <style>
+        /* Critical CSS to prevent flash of old navigator on mobile */
+        @media (max-width: 1024px) {
+            .navbar {
+                transform: translateX(-100%) !important;
+                opacity: 0 !important;
+                visibility: hidden !important;
+                pointer-events: none !important;
+            }
+
+            .mobile-header-bar {
+                display: flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+                padding-top: 80px !important;
+            }
+
+            #navbarToggle {
+                display: none !important;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        /* Credentials Section Styles */
+        .credentials-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .credentials-section h4 {
+            margin: 0 0 1rem 0;
+            color: #000000;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .credentials-toggle {
+            margin-bottom: 1rem;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 500;
+            color: #000000;
+            gap: 0.75rem;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            display: none;
+        }
+
+        .checkmark {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #000000;
+            border-radius: 4px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-label input[type="checkbox"]:checked+.checkmark {
+            background: #000000;
+            border-color: #000000;
+        }
+
+        .checkbox-label input[type="checkbox"]:checked+.checkmark::after {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 2px;
+            width: 6px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .checkbox-label:hover .checkmark {
+            border-color: #333333;
+            transform: scale(1.05);
+        }
+
+        #credentialsForm {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        #credentialsForm .form-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        #credentialsForm .form-group input {
+            font-size: 0.9rem;
+            padding: 0.75rem 1rem;
+        }
+
+        .credentials-info {
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .credentials-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .credentials-status.has-credentials {
+            color: #28a745;
+        }
+
+        .credentials-status.no-credentials {
+            color: #6c757d;
+        }
+
+        .credentials-details {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .credentials-actions {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Tab Content Visibility */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Tab Button Styling */
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            color: #000;
+            background: #f8f9fa;
+        }
+
+        .tab-btn.active {
+            color: #000;
+            border-bottom-color: #000;
+            background: #f8f9fa;
+        }
+
+        /* Staff Form Container */
+        #staffFormContainer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #staffFormContainer .form-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow-y: auto;
+            width: 100%;
+            max-width: 600px;
+            margin: auto;
+            position: relative;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+
+            /* Staff Form Container */
+            #staffFormContainer {
+                padding: 10px;
+            }
+
+            #staffFormContainer .form-card {
+                max-width: 95vw;
+                max-height: 95vh;
+            }
+
+            /* Page Header */
+            .page-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .page-header h2 {
+                display: none;
+                /* Hide on mobile - shown in mobile-header-bar */
+            }
+
+            .page-actions {
+                width: 100%;
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .page-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* Staff Tabs - Horizontal scroll on mobile */
+            .staff-tabs {
+                display: flex;
+                flex-direction: row;
+                gap: 0.5rem;
+                margin-bottom: 1.5rem;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: thin;
+                padding-bottom: 4px;
+            }
+
+            .staff-tabs::-webkit-scrollbar {
+                height: 4px;
+            }
+
+            .staff-tabs::-webkit-scrollbar-track {
+                background: #f1f1f1;
+                border-radius: 2px;
+            }
+
+            .staff-tabs::-webkit-scrollbar-thumb {
+                background: #888;
+                border-radius: 2px;
+            }
+
+            .staff-tabs::-webkit-scrollbar-thumb:hover {
+                background: #555;
+            }
+
+            .staff-tabs .tab-btn {
+                padding: 12px 20px;
+                font-size: 14px;
+                white-space: nowrap;
+                flex-shrink: 0;
+                min-width: fit-content;
+                text-align: center;
+                border-radius: 8px;
+            }
+
+            /* Table Card */
+            .table-card {
+                padding: 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .table-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+                margin-bottom: 1rem;
+            }
+
+            .table-header h3 {
+                font-size: 1.2rem;
+                margin: 0;
+            }
+
+            .table-actions {
+                width: 100%;
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .table-actions input {
+                width: 100%;
+                padding: 10px 12px;
+                font-size: 14px;
+            }
+
+            .table-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* Table Wrapper - Horizontal Scroll */
+            .table-wrapper {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 8px;
+            }
+
+            .data-table {
+                min-width: 800px;
+                /* Ensure table doesn't shrink too much */
+                font-size: 13px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 10px 8px;
+                white-space: nowrap;
+            }
+
+            .data-table th {
+                font-size: 11px;
+            }
+
+            /* Performance Grid */
+            .performance-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .performance-card {
+                padding: 1rem;
+            }
+
+            /* Roles Container */
+            .roles-container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .roles-form-card,
+            .roles-list-card {
+                padding: 1.5rem;
+            }
+
+            .roles-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .roles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* Form Rows */
+            .form-row {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .form-group {
+                width: 100%;
+            }
+
+            /* Main Content */
+            .main-content {
+                padding: 1rem;
+                padding-top: 80px;
+                /* Space for mobile header */
+            }
+
+            /* Credentials Section */
+            .credentials-section {
+                padding: 1rem;
+            }
+
+            .credentials-actions {
+                flex-direction: column;
+            }
+
+            .credentials-actions .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            /* Extra small screens */
+            .table-card {
+                padding: 0.75rem;
+            }
+
+            .data-table {
+                font-size: 12px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 8px 6px;
+            }
+
+            .staff-tabs .tab-btn {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+            .roles-form-card,
+            .roles-list-card {
+                padding: 1rem;
+            }
+
+            .main-content {
+                padding: 0.75rem;
+                padding-top: 80px;
+            }
+        }
+
+        /* Navbar Toggle Styles */
+        .navbar-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ffa502 0%, #ff8c00 100%);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(255, 165, 2, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 165, 2, 0.4);
+        }
+
+        .navbar-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .navbar-toggle i {
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-toggle.active i {
+            transform: rotate(90deg);
+        }
+
+        /* Navbar Toggle States */
+        .navbar {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        /* Show toggle button on mobile/tablet */
+        @media (max-width: 1024px) {
+            .navbar-toggle {
+                display: flex;
+            }
+
+            /* Navbar hidden by default on mobile */
+            .navbar {
+                transform: translateX(-100%);
+                opacity: 0;
+                pointer-events: none;
+                /* Ensure column layout when shown */
+                flex-direction: column !important;
+                width: 280px !important;
+                height: 100vh !important;
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                bottom: 0 !important;
+                border-right: 1px solid var(--border-light) !important;
+                border-bottom: none !important;
+                padding: 2rem 0 !important;
+            }
+
+            /* Navbar visible when toggled - column layout */
+            .navbar.show {
+                transform: translateX(0);
+                opacity: 1;
+                pointer-events: auto;
+                flex-direction: column !important;
+                z-index: 1000 !important;
+            }
+
+            .navbar.hidden {
+                transform: translateX(-100%);
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            /* Ensure navbar-brand stays in column */
+            .navbar.show .navbar-brand {
+                flex-direction: column !important;
+                margin-bottom: 3rem !important;
+                padding: 0 2rem !important;
+            }
+
+            /* Ensure navbar-menu stays in column */
+            .navbar.show .navbar-menu {
+                flex-direction: column !important;
+                gap: 12px !important;
+                align-items: stretch !important;
+                width: 100% !important;
+                padding: 0 1.5rem !important;
+                overflow-x: visible !important;
+                flex-wrap: wrap !important;
+            }
+
+            /* Ensure nav buttons are full width in column */
+            .navbar.show .nav-btn {
+                width: 100% !important;
+                padding: 16px 20px !important;
+                font-size: 15px !important;
+                justify-content: flex-start !important;
+                border-left: 4px solid transparent !important;
+                border-bottom: none !important;
+            }
+
+            .navbar.show .nav-btn.active {
+                border-left: 4px solid var(--primary) !important;
+                border-bottom: none !important;
+            }
+
+            .navbar.show .nav-btn.active::before {
+                display: block !important;
+            }
+
+            /* Logo container in column */
+            .navbar.show .logo-container {
+                flex-direction: column !important;
+                gap: 12px !important;
+            }
+
+            .navbar.show .logo-feather {
+                width: 50px !important;
+                height: 50px !important;
+            }
+
+            .navbar.show .logo-main {
+                font-size: 18px !important;
+            }
+
+            .navbar.show .logo-sub {
+                font-size: 9px !important;
+            }
+
+            /* Add overlay when navbar is open on mobile */
+            .navbar-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 99;
+                display: none;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .navbar-overlay.active {
+                display: block;
+                opacity: 1;
+            }
+
+            /* Adjust main content when navbar is hidden */
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+                padding: 1.5rem !important;
+                padding-top: 80px !important;
+                /* Space for mobile header */
+            }
+
+            /* Hide page header title on mobile */
+            .page-header h2 {
+                display: none !important;
+            }
+        }
+    </style>
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Check authentication and role on page load (verified Supabase Auth session, admin only)
+        window.addEventListener('load', function () {
+            salonAuth.guard({ adminOnly: true }).then(function () {
+                setupRoleBasedNavigation();
+            })
+        })
+        // Setup role-based navigation
+        function setupRoleBasedNavigation() {
+            const userRole = sessionStorage.getItem('salon_user_role');
+            const staffManagementBtn = document.getElementById('staffManagementBtn');
+
+            console.log('🔐 Setting up role-based navigation for role:', userRole);
+            console.log('👥 Staff management button found:', !!staffManagementBtn);
+
+            if (userRole === 'admin') {
+                // Admin can see all menu items including staff management
+                if (staffManagementBtn) {
+                    staffManagementBtn.style.display = 'block';
+                    console.log('✅ Admin: Staff management button shown');
+                } else {
+                    console.warn('⚠️ Staff management button not found for admin');
+                }
+            } else if (userRole === 'staff') {
+                // Staff cannot see staff management
+                if (staffManagementBtn) {
+                    staffManagementBtn.style.display = 'none';
+                    console.log('✅ Staff: Staff management button hidden');
+                } else {
+                    console.warn('⚠️ Staff management button not found for staff');
+                }
+            } else {
+                console.warn('⚠️ Unknown role:', userRole);
+                // Default: hide staff management for unknown roles
+                if (staffManagementBtn) {
+                    staffManagementBtn.style.display = 'none';
+                }
+            }
+        }
+
+        // Toggle Navbar Function
+        function toggleNavbar() {
+            const navbar = document.getElementById('mainNavbar');
+            const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+            const overlay = document.getElementById('navbarOverlay');
+
+            if (!navbar) return;
+
+            const isShowing = navbar.classList.contains('show');
+
+            if (isShowing) {
+                // Hide navbar
+                navbar.classList.remove('show');
+                navbar.classList.add('hidden');
+                if (mobileToggleBtn) mobileToggleBtn.classList.remove('active');
+                if (overlay) overlay.classList.remove('active');
+            } else {
+                // Show navbar
+                navbar.classList.remove('hidden');
+                navbar.classList.add('show');
+                if (mobileToggleBtn) mobileToggleBtn.classList.add('active');
+                if (overlay) overlay.classList.add('active');
+            }
+        }
+
+        // Close navbar when clicking on a nav link (mobile)
+        function setupNavbarCloseOnClick() {
+            const navLinks = document.querySelectorAll('.nav-btn');
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    // Only close on mobile/tablet
+                    if (window.innerWidth <= 1024) {
+                        toggleNavbar();
+                    }
+                });
+            });
+        }
+
+        // Initialize navbar toggle on page load
+        window.addEventListener('DOMContentLoaded', function () {
+            // Setup navbar close on click
+            setTimeout(() => {
+                setupNavbarCloseOnClick();
+            }, 500);
+
+            // Close navbar on window resize if it's desktop size
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    if (window.innerWidth > 1024) {
+                        const navbar = document.getElementById('mainNavbar');
+                        const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+                        const overlay = document.getElementById('navbarOverlay');
+
+                        // On desktop, always show navbar
+                        if (navbar) {
+                            navbar.classList.remove('hidden', 'show');
+                        }
+                        if (mobileToggleBtn) mobileToggleBtn.classList.remove('active');
+                        if (overlay) overlay.classList.remove('active');
+                    }
+                }, 250);
+            });
+        });
+
+        // Make toggleNavbar globally accessible
+        window.toggleNavbar = toggleNavbar;
+    </script>
+  <link rel="stylesheet" href="theme.css" />
+  <script src="theme.js" defer></script>
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Navbar Overlay (for mobile) -->
+        <div id="navbarOverlay" class="navbar-overlay" onclick="toggleNavbar()"></div>
+
+        <nav class="navbar" id="mainNavbar">
+            <div class="navbar-brand">
+                <div class="logo-container">
+                    <div class="logo-feather"></div>
+                    <div class="logo-text">
+                        <span class="logo-main">SILK & SHINE</span>
+                        <span class="logo-sub">UNISEX SALON</span>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-menu">
+                <a href="dashboard.html" class="nav-btn"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="index.html" class="nav-btn">
+                    <i class="fas fa-chart-bar"></i> Reports & Analytics
+                </a>
+                <a href="bill.html" class="nav-btn">
+                    <i class="fas fa-receipt"></i> Billing
+                </a>
+                <a href="customer.html" class="nav-btn">
+                    <i class="fas fa-users"></i> Customer Management
+                </a>
+                <a href="expenses.html" class="nav-btn">
+                    <i class="fas fa-money-bill"></i> Expenses
+                </a>
+        <a href="services.html" class="nav-btn">
+          <i class="fas fa-cut"></i> Services
+        </a>
+        <a href="products.html" class="nav-btn">
+          <i class="fas fa-box"></i> Products
+        </a>
+                <a href="staff.html" class="nav-btn active" id="staffManagementBtn" style="display: none;">
+                    <i class="fas fa-users"></i> Staff Management
+                </a>
+                <a href="#" class="nav-btn" onclick="return handleLogout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        <!-- Mobile Header Bar -->
+        <header class="mobile-header-bar">
+            <button id="mobileToggleBtn" class="mobile-toggle-btn" onclick="toggleNavbar()"
+                aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="mobile-header-title">
+                <i class="fas fa-users"></i>
+                <span>Staff Management</span>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="page-header">
+                <h2><i class="fas fa-users"></i> Staff Management</h2>
+                <div class="page-actions">
+                    <button class="btn btn-success" onclick="showAddStaffForm()">
+                        <i class="fas fa-plus"></i> Add Staff
+                    </button>
+                    <button class="btn btn-secondary" onclick="refreshStaffList()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="staff-tabs">
+                <button class="tab-btn active" onclick="switchStaffTab('list')">
+                    <i class="fas fa-list"></i> Staff List
+                </button>
+                <button class="tab-btn" onclick="switchStaffTab('performance')">
+                    <i class="fas fa-chart-line"></i> Performance
+                </button>
+                <button class="tab-btn" onclick="switchStaffTab('roles')">
+                    <i class="fas fa-tags"></i> Manage Roles
+                </button>
+            </div>
+
+            <!-- Main Content -->
+            <div class="staff-content">
+                <!-- Staff Form Container -->
+                <div id="staffFormContainer"></div>
+
+                <!-- Staff List Tab -->
+                <div id="staffListTab" class="tab-content active">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3>Staff Members</h3>
+                            <div class="table-actions">
+                                <input type="text" id="staffSearch" placeholder="Search staff..."
+                                    onkeyup="searchStaff()">
+                                <button class="btn btn-secondary" onclick="refreshStaffList()">
+                                    <i class="fas fa-sync"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table" id="staffTable">
+                                <thead>
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Name</th>
+                                        <th>Phone</th>
+                                        <th>Role</th>
+                                        <th>Email</th>
+                                        <th>Salary</th>
+                                        <th>Total Sales</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staffTableBody">
+                                    <!-- Staff data will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Tab -->
+                <div id="performanceTab" class="tab-content">
+                    <div class="table-header" style="margin-bottom: 20px;">
+                        <h3><i class="fas fa-chart-line"></i> Staff Performance</h3>
+                        <div class="table-actions">
+                            <select id="performanceDateRange" class="filter-input" onchange="updatePerformanceFilter()">
+                                <option value="today">Today</option>
+                                <option value="lastday">Last Day</option>
+                                <option value="thismonth">This Month</option>
+                                <option value="lastmonth">Last Month</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="performance-grid" id="performanceContent">
+                        <!-- Performance data will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Roles Management Tab -->
+                <div id="rolesTab" class="tab-content">
+                    <div class="roles-container">
+                        <div class="roles-form-card">
+                            <h3>Add New Role</h3>
+                            <form id="roleForm">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="roleName">Role Name</label>
+                                        <input type="text" id="roleName" placeholder="e.g., Senior Stylist" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="roleDescription">Description</label>
+                                        <input type="text" id="roleDescription"
+                                            placeholder="Role description (optional)">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success">Add Role</button>
+                            </form>
+                        </div>
+
+                        <div class="roles-list-card">
+                            <div class="roles-header">
+                                <h3><i class="fas fa-tags"></i> Available Roles</h3>
+                                <div class="roles-stats">
+                                    <span class="role-count" id="roleCount">0 roles</span>
+                                </div>
+                            </div>
+                            <div class="roles-search">
+                                <input type="text" id="roleSearch" placeholder="Search roles..."
+                                    onkeyup="searchRoles()">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <div class="roles-grid" id="rolesGrid">
+                                <!-- Roles will be loaded here -->
+                            </div>
+                            <div class="no-roles-message" id="noRolesMessage" style="display: none;">
+                                <div class="no-roles-icon">
+                                    <i class="fas fa-tags"></i>
+                                </div>
+                                <h4>No Roles Found</h4>
+                                <p>Create your first role to get started with staff management.</p>
+                                <button class="btn btn-success" onclick="document.getElementById('roleName').focus()">
+                                    <i class="fas fa-plus"></i> Add First Role
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <script>
+            // Staff Management JavaScript
+            // Data access and auth come from auth.js (Supabase)
+let db = salonDb
+
+            // Escape user-entered text before putting it into innerHTML / attributes
+            function escapeHtml(value) {
+                return String(value == null ? '' : value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;')
+            }
+
+            // Sales credited to a staff member. Each bill line records its own staffId, so credit
+            // the line totals (a bill's top-level staffId is only the first line's staff).
+            // Old bills without per-line staff fall back to the bill's staffId.
+            function getStaffSales(staffId, bills) {
+                let total = 0
+                let transactions = 0
+                bills.forEach(bill => {
+                    const lines = Array.isArray(bill.services) ? bill.services : []
+                    const hasLineStaff = lines.some(s => s.staffId)
+                    if (hasLineStaff) {
+                        const mine = lines.filter(s => s.staffId === staffId)
+                        if (mine.length) {
+                            total += mine.reduce((sum, s) => sum + (Number(s.total) || 0), 0)
+                            transactions++
+                        }
+                    } else if (bill.staffId === staffId) {
+                        total += Number(bill.total) || 0
+                        transactions++
+                    }
+                })
+                return { total, transactions }
+            }
+
+            // Global State
+            let currentUser = null
+            let staffList = []
+            let rolesList = []
+            let billsList = []
+
+            // Development mode - set to false to enable Supabase storage
+            const DEVELOPMENT_MODE = false
+
+            // Initialize Staff Page
+            document.addEventListener("DOMContentLoaded", () => {
+                console.log('Staff page loaded, initializing...')
+
+                // Check if user is coming from main app (has session)
+                const isFromMainApp = sessionStorage.getItem('salon_user_authenticated') === 'true'
+                console.log('Coming from main app:', isFromMainApp)
+
+                // Add a small delay to ensure Supabase is fully loaded
+                setTimeout(() => {
+                    initializeStaffPage()
+                }, 100)
+            })
+
+            // Initialize Staff Page
+            async function initializeStaffPage() {
+                console.log('Initializing staff page...')
+                // Admin-only page: needs a verified Supabase Auth admin session
+                await salonAuth.guard({ adminOnly: true })
+
+                // Set a default user for Supabase operations
+                currentUser = { uid: 'salon-admin', email: 'admin@salon.com' }
+
+                try {
+                    await loadStaffData()
+
+                    // Set Staff List tab as active by default
+                    switchStaffTab('list')
+
+                    showToast('Staff management loaded successfully!', 'success')
+                } catch (error) {
+                    console.error('Error loading data:', error)
+                    showToast('Error loading data: ' + error.message, 'error')
+                }
+            }
+
+            // Load Staff Data
+            async function loadStaffData() {
+                try {
+                    if (db) {
+                        console.log("Loading data from Supabase...")
+
+                        // Staff, roles and bills are requested at the same time (each request is a slow round trip)
+                        const [staffSnapshot, roleSnapshot, billSnapshot] = await Promise.all([
+                            db.collection("staff").get(),
+                            db.collection("roles").get(),
+                            db.collection("bills").get()
+                        ])
+                        staffList = staffSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
+                        rolesList = roleSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
+                        billsList = billSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
+                        console.log("Loaded staff/roles/bills:", staffList.length, rolesList.length, billsList.length)                    } else {
+                        console.log("Supabase not available, using default data")
+                        staffList = []
+                        rolesList = []
+                        billsList = []
+                    }
+
+                    // Demo data only when Supabase is unavailable (otherwise fake staff would not exist in Supabase)
+                    if (!db && staffList.length === 0) {
+                        console.log("No staff data found, using default data")
+                        staffList = [
+                            {
+                                id: 'staff1',
+                                name: 'John Doe',
+                                phone: '1234567890',
+                                role: 'Stylist',
+                                code: '001',
+                                email: 'john@salon.com',
+                                salary: 15000,
+                                createdAt: new Date().toISOString()
+                            },
+                            {
+                                id: 'staff2',
+                                name: 'Jane Smith',
+                                phone: '1234567891',
+                                role: 'Manager',
+                                code: '002',
+                                email: 'jane@salon.com',
+                                salary: 25000,
+                                createdAt: new Date().toISOString()
+                            }
+                        ]
+                    }
+
+                    if (db && rolesList.length === 0) {
+                        console.log("No roles data found, creating default roles")
+                        // Create default roles in Supabase
+                        const defaultRoles = [
+                            { name: 'Stylist', description: 'Hair styling specialist' },
+                            { name: 'Manager', description: 'Salon manager' },
+                            { name: 'Receptionist', description: 'Front desk staff' },
+                            { name: 'Assistant', description: 'Salon assistant' }
+                        ]
+
+                        for (const role of defaultRoles) {
+                            try {
+                                const roleData = {
+                                    ...role,
+                                    createdAt: new Date().toISOString(),
+                                    userId: currentUser?.uid || 'salon-admin'
+                                }
+                                const docRef = await db.collection('roles').add(roleData)
+                                rolesList.push({ id: docRef.id, ...roleData })
+                            } catch (error) {
+                                console.error('Error creating default role:', error)
+                            }
+                        }
+                    }
+
+                } catch (error) {
+                    console.error("Error loading data:", error)
+                    showToast("Error loading data: " + error.message, "error")
+
+                    // Do not invent data if loading failed
+                    staffList = []
+                    rolesList = []
+                    billsList = []
+                }
+            }
+
+            // Switch Staff Tab - Make it globally accessible immediately
+            window.switchStaffTab = function (tab) {
+                console.log('Switching to tab:', tab)
+
+                // Hide all tab contents
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active')
+                    console.log('Hiding tab:', content.id)
+                })
+
+                // Remove active class from all tab buttons
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('active')
+                })
+
+                // Show selected tab content
+                if (tab === 'list') {
+                    const staffListTab = document.getElementById('staffListTab')
+                    if (staffListTab) {
+                        staffListTab.classList.add('active')
+                        console.log('Showing staff list tab')
+                        renderStaffList()
+                    } else {
+                        console.error('Staff list tab not found')
+                    }
+                } else if (tab === 'performance') {
+                    const performanceTab = document.getElementById('performanceTab')
+                    if (performanceTab) {
+                        performanceTab.classList.add('active')
+                        console.log('Showing performance tab')
+                        renderPerformanceTab()
+                    } else {
+                        console.error('Performance tab not found')
+                    }
+                } else if (tab === 'roles') {
+                    const rolesTab = document.getElementById('rolesTab')
+                    if (rolesTab) {
+                        rolesTab.classList.add('active')
+                        console.log('Showing roles tab')
+                        renderRolesList()
+                    } else {
+                        console.error('Roles tab not found')
+                    }
+                } else {
+                    console.error('Unknown tab:', tab)
+                }
+
+                // Add active class to clicked button
+                const clickedButton = document.querySelector(`[onclick="switchStaffTab('${tab}')"]`)
+                if (clickedButton) {
+                    clickedButton.classList.add('active')
+                    console.log('Activated button for tab:', tab)
+                } else {
+                    console.error('Button not found for tab:', tab)
+                }
+            }
+
+            // Render Staff List
+            function renderStaffList() {
+                const tbody = document.getElementById('staffTableBody')
+                if (!tbody) {
+                    console.error('Staff table body not found')
+                    return
+                }
+
+                console.log('Rendering staff list, count:', staffList.length)
+                console.log('Staff data:', staffList)
+
+                if (staffList.length === 0) {
+                    tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 20px; color: #666;">
+                            No staff members found. <a href="#" onclick="showAddStaffForm()" style="color: #007bff;">Add your first staff member</a>
+                        </td>
+                    </tr>
+                `
+                    return
+                }
+
+                tbody.innerHTML = staffList.map(staff => {
+                    console.log('Rendering staff:', staff.name, 'ID:', staff.id)
+                    const totalSales = getStaffSales(staff.id, billsList).total
+
+                    return `
+                    <tr>
+                        <td><strong>${escapeHtml(staff.code)}</strong></td>
+                        <td>${escapeHtml(staff.name)}</td>
+                        <td>${escapeHtml(staff.phone)}</td>
+                        <td><span class="badge">${escapeHtml(staff.role)}</span></td>
+                        <td>${escapeHtml(staff.email || '-')}</td>
+                        <td>${staff.salary ? '₹' + parseFloat(staff.salary).toFixed(2) : '-'}</td>
+                        <td>₹${totalSales.toFixed(2)}</td>
+                        <td><span class="status-badge ${String(staff.status || 'Active').toLowerCase() === 'inactive' ? 'status-inactive' : 'status-active'}">${escapeHtml(staff.status || 'Active')}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-secondary" onclick="editStaff('${staff.id}')" title="Edit ${escapeHtml(staff.name)}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteStaff('${staff.id}')" title="Delete ${escapeHtml(staff.name)}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `
+                }).join('')
+
+                console.log('Staff list rendered successfully')
+            }
+
+            // Render Performance Tab
+            function renderPerformanceTab() {
+                const container = document.getElementById('performanceContent')
+                // Get filter or default to 'today'
+                const dateRange = document.getElementById('performanceDateRange')?.value || 'today'
+
+                if (!container) return
+
+                // Calculate Date Range
+                const now = new Date()
+                let startDate = new Date()
+                let endDate = new Date()
+
+                startDate.setHours(0, 0, 0, 0)
+                endDate.setHours(23, 59, 59, 999) // Default to End of Today
+
+                if (dateRange === 'lastday') {
+                    startDate.setDate(startDate.getDate() - 1)
+                    endDate.setDate(endDate.getDate() - 1)
+                } else if (dateRange === 'thismonth') {
+                    startDate = new Date(now.getFullYear(), now.getMonth(), 1)
+                    endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0)
+                    endDate.setHours(23, 59, 59, 999)
+                } else if (dateRange === 'lastmonth') {
+                    startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+                    endDate = new Date(now.getFullYear(), now.getMonth(), 0)
+                    endDate.setHours(23, 59, 59, 999)
+                }
+
+                const staffPerformance = staffList.map(staff => {
+                    // Filter Bills for this staff AND date range
+                    const periodBills = billsList.filter(bill => {
+                        const billDate = new Date(bill.date)
+                        return billDate >= startDate && billDate <= endDate
+                    })
+                    const sales = getStaffSales(staff.id, periodBills)
+                    const staffBills = { length: sales.transactions }
+                    const totalSales = sales.total
+                    const avgTransaction = staffBills.length > 0 ? totalSales / staffBills.length : 0
+
+                    return {
+                        name: staff.name,
+                        totalSales,
+                        transactions: staffBills.length,
+                        avgTransaction,
+                        role: staff.role
+                    }
+                }).sort((a, b) => b.totalSales - a.totalSales) // Sort by sales desc
+
+                container.innerHTML = staffPerformance.map(perf => `
+        <div class="performance-card">
+            <div class="performance-header">
+                <h3>${escapeHtml(perf.name)}</h3>
+                <span class="badge badge-primary">${escapeHtml(perf.role)}</span>
+            </div>
+            <div class="performance-stat">
+                <label>Total Sales</label>
+                <p class="stat-value">₹${perf.totalSales.toFixed(2)}</p>
+            </div>
+            <div class="performance-stat">
+                <label>Transactions</label>
+                <p class="stat-value">${perf.transactions}</p>
+            </div>
+            <div class="performance-stat">
+                <label>Avg Transaction</label>
+                <p class="stat-value">₹${perf.avgTransaction.toFixed(2)}</p>
+            </div>
+        </div>
+    `).join('')
+
+                if (staffPerformance.length === 0) {
+                    container.innerHTML = `<div style="text-align:center; grid-column: 1/-1; padding: 2rem; color: #666;">No performance data available for this period.</div>`
+                }
+            }
+
+            // Update Performance Filter
+            function updatePerformanceFilter() {
+                renderPerformanceTab()
+            }
+
+            // Render Roles List
+            function renderRolesList() {
+                console.log('renderRolesList called, rolesList:', rolesList)
+                const container = document.getElementById('rolesGrid')
+                const noRolesMessage = document.getElementById('noRolesMessage')
+                const roleCount = document.getElementById('roleCount')
+
+                if (!container) {
+                    console.error('rolesGrid container not found!')
+                    return
+                }
+
+                // Update role count
+                if (roleCount) {
+                    roleCount.textContent = `${rolesList.length} role${rolesList.length !== 1 ? 's' : ''}`
+                }
+
+                if (rolesList.length === 0) {
+                    container.style.display = 'none'
+                    if (noRolesMessage) {
+                        noRolesMessage.style.display = 'block'
+                    }
+                    return
+                }
+
+                // Hide no roles message and show grid
+                if (noRolesMessage) {
+                    noRolesMessage.style.display = 'none'
+                }
+                container.style.display = 'grid'
+
+                container.innerHTML = rolesList.map(role => `
+                <div class="role-card" data-role-name="${escapeHtml(role.name.toLowerCase())}" data-role-description="${escapeHtml((role.description || '').toLowerCase())}">
+                    <h4>${escapeHtml(role.name)}</h4>
+                    <p>${escapeHtml(role.description || 'No description provided')}</p>
+                    <div class="role-actions">
+                        <button class="edit-role-btn" onclick="editRole('${role.id}')" title="Edit Role">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="delete-role-btn" onclick="deleteRole('${role.id}')" title="Delete Role">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('')
+
+                console.log('Roles rendered successfully, count:', rolesList.length)
+            }
+
+            // Show Add Staff Form
+            function showAddStaffForm() {
+                console.log('Opening add staff form...')
+                const container = document.getElementById('staffFormContainer')
+                if (!container) {
+                    console.error('Form container not found')
+                    showToast('Form container not found', 'error')
+                    return
+                }
+
+                // Show the form container
+                showStaffFormContainer()
+                console.log('Form container displayed')
+
+                container.innerHTML = `
+                <div class="form-card">
+                    <div class="form-header">
+                        <h3>Add New Staff</h3>
+                        <button type="button" class="btn-close" onclick="closeStaffForm()" title="Close">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form id="staffForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="staffName">Name *</label>
+                                <input type="text" id="staffName" placeholder="Staff name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="staffPhone">Phone *</label>
+                                <input type="tel" id="staffPhone" placeholder="Enter 10-digit phone number" required 
+                                       pattern="[0-9]{10}" maxlength="10" 
+                                       oninput="formatPhoneNumber(this)" 
+                                       onkeypress="return isNumberKey(event)">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                        <div class="form-group">
+                            <label for="staffRole">Role *</label>
+                            <div class="role-input-group">
+                                <select id="staffRole" required>
+                                    <option value="">Choose role...</option>
+                                    ${rolesList.map(role => `<option value="${escapeHtml(role.name)}">${escapeHtml(role.name)}</option>`).join('')}
+                                </select>
+                                <div class="new-role-input">
+                                    <input type="text" id="newRoleName" placeholder="Or create new role..." onkeyup="handleNewRoleInput(event)">
+                                        <button type="button" class="btn btn-sm btn-success add-role-btn" onclick="addNewRole('add')" style="display: inline-flex !important; visibility: visible !important;">
+                                            <i class="fas fa-plus"></i> Add Role
+                                        </button>
+                                </div>
+                                <div class="role-management-actions">
+                                    <button type="button" class="btn btn-sm btn-secondary" onclick="switchStaffTab('roles')" style="margin-top: 10px;">
+                                        <i class="fas fa-edit"></i> Manage Roles
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                            <div class="form-group">
+                                <label for="staffEmail">Email</label>
+                                <input type="email" id="staffEmail" placeholder="Email address">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="staffSalary">Salary</label>
+                                <input type="number" id="staffSalary" placeholder="Enter salary amount" 
+                                       min="0" step="0.01" 
+                                       oninput="formatSalary(this)">
+                            </div>
+                            <div class="form-group">
+                                <!-- Empty div for layout balance -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Add Staff
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="closeStaffForm()">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `
+
+                document.getElementById('staffForm').addEventListener('submit', addStaff)
+                console.log('Form event listener attached')
+
+                console.log('Add staff form setup complete')
+            }
+
+            // Show Staff Form Container
+            function showStaffFormContainer() {
+                const container = document.getElementById('staffFormContainer')
+                if (container) {
+                    container.style.display = 'flex'
+                    container.style.alignItems = 'center'
+                    container.style.justifyContent = 'center'
+                }
+            }
+
+            function closeStaffForm() {
+                const container = document.getElementById('staffFormContainer')
+                if (container) {
+                    container.innerHTML = ''
+                    container.style.display = 'none'
+                }
+            }
+
+            // Add Staff
+            async function addStaff(e) {
+                console.log('Add staff form submitted')
+                e.preventDefault()
+                const name = document.getElementById('staffName').value
+                const phone = document.getElementById('staffPhone').value
+                const role = document.getElementById('staffRole').value
+                const email = document.getElementById('staffEmail').value
+                const salary = document.getElementById('staffSalary').value
+                const code = generateStaffCode()
+
+                // Validate phone number
+                if (!validatePhoneNumber(phone)) {
+                    showToast('Please enter a valid 10-digit phone number', 'error')
+                    return
+                }
+
+                try {
+                    const newStaff = {
+                        name,
+                        phone,
+                        role,
+                        email,
+                        salary: salary ? parseFloat(salary) : null,
+                        code,
+                        status: 'Active',
+                        createdAt: new Date().toISOString(),
+                        userId: currentUser?.uid || 'dev-user'
+                    }
+
+                    // Save to Supabase
+                    console.log('Adding staff to Supabase:', newStaff)
+                    const docRef = await db.collection('staff').add(newStaff)
+                    console.log('Staff added with ID:', docRef.id)
+
+                    // Add to local array
+                    staffList.push({ id: docRef.id, ...newStaff })
+
+                    showToast('Staff added successfully!', 'success')
+
+                    closeStaffForm()
+                    renderStaffList()
+                } catch (error) {
+                    console.error('Error adding staff:', error)
+                    showToast('Error adding staff: ' + error.message, 'error')
+                }
+            }
+
+            // Edit Staff
+            function editStaff(staffId) {
+                console.log('Edit staff called with ID:', staffId)
+                console.log('Available staff:', staffList)
+
+                const staff = staffList.find(s => s.id === staffId)
+                if (!staff) {
+                    console.error('Staff not found with ID:', staffId)
+                    showToast('Staff member not found', 'error')
+                    return
+                }
+
+                console.log('Found staff:', staff)
+                const container = document.getElementById('staffFormContainer')
+                if (!container) {
+                    console.error('Form container not found')
+                    showToast('Form container not found', 'error')
+                    return
+                }
+
+                // Show the form container
+                showStaffFormContainer()
+                console.log('Form container displayed')
+
+                container.innerHTML = `
+                <div class="form-card">
+                    <h3>Edit Staff</h3>
+                    <form id="editStaffForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editStaffName">Name *</label>
+                                <input type="text" id="editStaffName" value="${escapeHtml(staff.name)}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editStaffPhone">Phone *</label>
+                                <input type="tel" id="editStaffPhone" value="${escapeHtml(staff.phone)}" placeholder="Enter 10-digit phone number" required 
+                                       pattern="[0-9]{10}" maxlength="10" 
+                                       oninput="formatPhoneNumber(this)" 
+                                       onkeypress="return isNumberKey(event)">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editStaffRole">Role *</label>
+                                <div class="role-input-group">
+                                    <select id="editStaffRole" required>
+                                        <option value="">Choose role...</option>
+                                        ${rolesList.map(role => `<option value="${escapeHtml(role.name)}" ${staff.role === role.name ? 'selected' : ''}>${escapeHtml(role.name)}</option>`).join('')}
+                                    </select>
+                                    <div class="new-role-input">
+                                        <input type="text" id="editNewRoleName" placeholder="Or create new role..." onkeyup="handleEditNewRoleInput(event)">
+                                        <button type="button" class="btn btn-sm btn-success add-role-btn" onclick="addNewRole('edit')" style="display: inline-flex !important; visibility: visible !important;">
+                                            <i class="fas fa-plus"></i> Add Role
+                                        </button>
+                                    </div>
+                                    <div class="role-management-actions">
+                                        <button type="button" class="btn btn-sm btn-secondary" onclick="switchStaffTab('roles')" style="margin-top: 10px;">
+                                            <i class="fas fa-edit"></i> Manage Roles
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editStaffEmail">Email</label>
+                                <input type="email" id="editStaffEmail" value="${escapeHtml(staff.email || '')}">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editStaffSalary">Salary</label>
+                                <input type="number" id="editStaffSalary" value="${staff.salary || ''}" placeholder="Enter salary amount" 
+                                       min="0" step="0.01" 
+                                       oninput="formatSalary(this)">
+                            </div>
+                            <div class="form-group">
+                                <!-- Empty div for layout balance -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Update Staff</button>
+                            <button type="button" class="btn btn-secondary" onclick="closeStaffForm()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `
+
+                document.getElementById('editStaffForm').addEventListener('submit', (e) => updateStaff(e, staffId))
+            }
+
+            // Update Staff
+            async function updateStaff(e, staffId) {
+                e.preventDefault()
+                const name = document.getElementById('editStaffName').value
+                const phone = document.getElementById('editStaffPhone').value
+                const role = document.getElementById('editStaffRole').value
+                const email = document.getElementById('editStaffEmail').value
+                const salary = document.getElementById('editStaffSalary').value
+
+                // Validate phone number
+                if (!validatePhoneNumber(phone)) {
+                    showToast('Please enter a valid 10-digit phone number', 'error')
+                    return
+                }
+
+                try {
+                    // Update Supabase
+                    await db.collection('staff').doc(staffId).update({
+                        name,
+                        phone,
+                        role,
+                        email,
+                        salary: salary ? parseFloat(salary) : null
+                    })
+                    const staffIndex = staffList.findIndex(s => s.id === staffId)
+                    if (staffIndex !== -1) {
+                        staffList[staffIndex] = { ...staffList[staffIndex], name, phone, role, email, salary: salary ? parseFloat(salary) : null }
+                    }
+                    showToast('Staff updated successfully!', 'success')
+                    closeStaffForm()
+                    renderStaffList()
+                } catch (error) {
+                    console.error('Error updating staff:', error)
+                    showToast('Error: ' + error.message, 'error')
+                }
+            }
+
+            // Delete Staff
+            async function deleteStaff(staffId) {
+                if (confirm('Are you sure you want to delete this staff member?')) {
+                    try {
+                        // Delete from Supabase
+                        console.log('Deleting staff from Supabase:', staffId)
+                        await db.collection('staff').doc(staffId).delete()
+
+                        // Remove from local array
+                        const staffIndex = staffList.findIndex(s => s.id === staffId)
+                        if (staffIndex !== -1) {
+                            staffList.splice(staffIndex, 1)
+                        }
+
+                        showToast('Staff deleted successfully!', 'success')
+                        renderStaffList()
+                    } catch (error) {
+                        console.error('Error deleting staff:', error)
+                        showToast('Error deleting staff: ' + error.message, 'error')
+                    }
+                }
+            }
+
+            // Generate Staff Code
+            function generateStaffCode() {
+                const used = new Set(staffList.map(s => String(s.code)))
+                let code = ''
+                let attempts = 0
+                do {
+                    code = Math.floor(100 + Math.random() * 900).toString()
+                    attempts++
+                } while (used.has(code) && attempts < 100)
+                return code
+            }
+
+            // Search Staff
+            function searchStaff() {
+                const searchTerm = document.getElementById('staffSearch').value.toLowerCase()
+                const rows = document.querySelectorAll('#staffTableBody tr')
+
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase()
+                    row.style.display = text.includes(searchTerm) ? '' : 'none'
+                })
+            }
+
+            // Search Roles
+            function searchRoles() {
+                const searchTerm = document.getElementById('roleSearch').value.toLowerCase()
+                const roleCards = document.querySelectorAll('.role-card')
+                const container = document.getElementById('rolesGrid')
+                const noRolesMessage = document.getElementById('noRolesMessage')
+
+                let visibleCount = 0
+
+                roleCards.forEach(card => {
+                    const roleName = card.getAttribute('data-role-name') || ''
+                    const roleDescription = card.getAttribute('data-role-description') || ''
+                    const matches = roleName.includes(searchTerm) || roleDescription.includes(searchTerm)
+
+                    card.style.display = matches ? 'block' : 'none'
+                    if (matches) visibleCount++
+                })
+
+                // Show/hide no results message
+                if (visibleCount === 0 && searchTerm.length > 0) {
+                    container.style.display = 'none'
+                    if (noRolesMessage) {
+                        noRolesMessage.style.display = 'block'
+                        noRolesMessage.innerHTML = `
+                        <div class="no-roles-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h4>No Roles Found</h4>
+                        <p>No roles match your search for "${escapeHtml(searchTerm)}"</p>
+                        <button class="btn btn-secondary" onclick="document.getElementById('roleSearch').value=''; searchRoles();">
+                            <i class="fas fa-times"></i> Clear Search
+                        </button>
+                    `
+                    }
+                } else if (visibleCount > 0) {
+                    container.style.display = 'grid'
+                    if (noRolesMessage) {
+                        noRolesMessage.style.display = 'none'
+                    }
+                } else if (searchTerm.length === 0) {
+                    // Reset to normal view
+                    renderRolesList()
+                }
+            }
+
+            // Refresh Staff List
+            function refreshStaffList() {
+                loadStaffData().then(() => {
+                    renderStaffList()
+                    showToast('Staff list refreshed!', 'success')
+                })
+            }
+
+            // Role Management
+            document.getElementById('roleForm')?.addEventListener('submit', async (e) => {
+                e.preventDefault()
+                const name = document.getElementById('roleName').value
+                const description = document.getElementById('roleDescription').value
+
+                try {
+                    const newRole = {
+                        name,
+                        description,
+                        createdAt: new Date().toISOString(),
+                        userId: currentUser?.uid || 'dev-user'
+                    }
+
+                    const docRef = await db.collection('roles').add(newRole)
+                    rolesList.push({ id: docRef.id, ...newRole })
+                    showToast('Role added successfully!', 'success')
+
+                    document.getElementById('roleForm').reset()
+                    renderRolesList()
+                } catch (error) {
+                    console.error('Error adding role:', error)
+                    showToast('Error: ' + error.message, 'error')
+                }
+            })
+
+            // Edit Role
+            async function editRole(roleId) {
+                const role = rolesList.find(r => r.id === roleId)
+                if (!role) return
+
+                const newName = prompt('Enter new role name:', role.name)
+                if (newName && newName.trim() !== '' && rolesList.some(r => r.id !== roleId && r.name.toLowerCase() === newName.trim().toLowerCase())) {
+                    showToast('Role already exists', 'error')
+                    return
+                }
+                if (newName && newName.trim() !== '') {
+                    try {
+                        // Update in Supabase
+                        await db.collection('roles').doc(roleId).update({
+                            name: newName.trim(),
+                            updatedAt: new Date().toISOString()
+                        })
+
+                        // Staff reference roles by name, so rename them too
+                        const oldName = role.name
+                        const staffToUpdate = staffList.filter(s => s.role === oldName)
+                        await Promise.all(staffToUpdate.map(s => db.collection('staff').doc(s.id).update({ role: newName.trim() })))
+                        staffToUpdate.forEach(s => { s.role = newName.trim() })
+
+                        // Update local array
+                        role.name = newName.trim()
+                        renderRolesList()
+                        showToast('Role updated!', 'success')
+                    } catch (error) {
+                        console.error('Error updating role:', error)
+                        showToast('Error updating role: ' + error.message, 'error')
+                    }
+                }
+            }
+
+            // Delete Role
+            async function deleteRole(roleId) {
+                const roleToDelete = rolesList.find(r => r.id === roleId)
+                const inUse = roleToDelete ? staffList.filter(s => s.role === roleToDelete.name).length : 0
+                if (inUse > 0) {
+                    showToast(`Cannot delete: ${inUse} staff member(s) still have this role`, 'error')
+                    return
+                }
+                if (confirm('Are you sure you want to delete this role?')) {
+                    try {
+                        await db.collection('roles').doc(roleId).delete()
+                        const roleIndex = rolesList.findIndex(r => r.id === roleId)
+                        if (roleIndex !== -1) {
+                            rolesList.splice(roleIndex, 1)
+                        }
+                        showToast('Role deleted!', 'success')
+                        renderRolesList()
+                    } catch (error) {
+                        console.error('Error deleting role:', error)
+                        showToast('Error: ' + error.message, 'error')
+                    }
+                }
+            }
+
+            // These functions are no longer needed since we removed the dropdown change handlers
+
+            // Handle New Role Input (Add Staff)
+            function handleNewRoleInput(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault()
+                    addNewRole('add')
+                }
+            }
+
+            // Handle Edit New Role Input
+            function handleEditNewRoleInput(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault()
+                    addNewRole('edit')
+                }
+            }
+
+            // Add New Role
+            async function addNewRole(formType) {
+                const newRoleName = formType === 'add' ?
+                    document.getElementById('newRoleName').value.trim() :
+                    document.getElementById('editNewRoleName').value.trim()
+
+                if (!newRoleName) {
+                    showToast('Please enter a role name', 'error')
+                    return
+                }
+
+                // Check if role already exists
+                if (rolesList.some(role => role.name.toLowerCase() === newRoleName.toLowerCase())) {
+                    showToast('Role already exists', 'error')
+                    return
+                }
+
+                try {
+                    const newRole = {
+                        name: newRoleName,
+                        description: `Custom role: ${newRoleName}`,
+                        createdAt: new Date().toISOString(),
+                        userId: currentUser?.uid || 'salon-admin'
+                    }
+
+                    if (DEVELOPMENT_MODE) {
+                        const roleId = 'role_' + Date.now()
+                        rolesList.push({ id: roleId, ...newRole })
+                        showToast('Role added successfully!', 'success')
+                    } else {
+                        const docRef = await db.collection('roles').add(newRole)
+                        rolesList.push({ id: docRef.id, ...newRole })
+                        showToast('Role added successfully!', 'success')
+                    }
+
+                    // Update the dropdown
+                    const roleSelect = formType === 'add' ?
+                        document.getElementById('staffRole') :
+                        document.getElementById('editStaffRole')
+
+                    // Add the new role to dropdown
+                    const newOption = document.createElement('option')
+                    newOption.value = newRoleName
+                    newOption.textContent = newRoleName
+                    newOption.selected = true
+
+                    // Add to the end of the dropdown
+                    roleSelect.appendChild(newOption)
+
+                    // Also update the roles management tab if it's visible
+                    renderRolesList()
+
+                    // Hide and clear the input
+                    const newRoleContainer = formType === 'add' ?
+                        document.querySelector('#staffRole').parentElement.querySelector('.new-role-input') :
+                        document.querySelector('#editStaffRole').parentElement.querySelector('.new-role-input')
+                    newRoleContainer.style.display = 'none'
+
+                    const newRoleInput = formType === 'add' ?
+                        document.getElementById('newRoleName') :
+                        document.getElementById('editNewRoleName')
+                    newRoleInput.value = ''
+
+                } catch (error) {
+                    console.error('Error adding role:', error)
+                    showToast('Error adding role: ' + error.message, 'error')
+                }
+            }
+
+            // Phone Number Formatting and Validation
+            function formatPhoneNumber(input) {
+                // Remove all non-numeric characters
+                let value = input.value.replace(/\D/g, '')
+
+                // Limit to 10 digits
+                if (value.length > 10) {
+                    value = value.substring(0, 10)
+                }
+
+                input.value = value
+
+                // Add visual feedback for valid/invalid
+                if (value.length === 10) {
+                    input.style.borderColor = '#28a745'
+                    input.style.boxShadow = '0 0 0 2px rgba(40, 167, 69, 0.2)'
+                } else if (value.length > 0) {
+                    input.style.borderColor = '#ffc107'
+                    input.style.boxShadow = '0 0 0 2px rgba(255, 193, 7, 0.2)'
+                } else {
+                    input.style.borderColor = ''
+                    input.style.boxShadow = ''
+                }
+            }
+
+            function isNumberKey(event) {
+                // Allow only numbers (0-9), backspace, delete, tab, escape, enter
+                const allowedKeys = [8, 9, 27, 13, 46] // backspace, tab, escape, enter, delete
+                const isNumber = (event.charCode >= 48 && event.charCode <= 57) // 0-9
+                const isAllowedKey = allowedKeys.includes(event.keyCode)
+
+                return isNumber || isAllowedKey
+            }
+
+            function validatePhoneNumber(phone) {
+                // Check if phone number is exactly 10 digits
+                const phoneRegex = /^[0-9]{10}$/
+                return phoneRegex.test(phone)
+            }
+
+            function formatSalary(input) {
+                // Remove any non-numeric characters except decimal point
+                let value = input.value.replace(/[^0-9.]/g, '')
+
+                // Ensure only one decimal point
+                const parts = value.split('.')
+                if (parts.length > 2) {
+                    value = parts[0] + '.' + parts.slice(1).join('')
+                }
+
+                // Limit decimal places to 2
+                if (parts[1] && parts[1].length > 2) {
+                    value = parts[0] + '.' + parts[1].substring(0, 2)
+                }
+
+                input.value = value
+
+                // Add visual feedback
+                if (value && parseFloat(value) > 0) {
+                    input.style.borderColor = '#28a745'
+                    input.style.boxShadow = '0 0 0 2px rgba(40, 167, 69, 0.2)'
+                } else if (value) {
+                    input.style.borderColor = '#ffc107'
+                    input.style.boxShadow = '0 0 0 2px rgba(255, 193, 7, 0.2)'
+                } else {
+                    input.style.borderColor = ''
+                    input.style.boxShadow = ''
+                }
+            }
+
+            // Make functions globally accessible
+            window.handleNewRoleInput = handleNewRoleInput
+            window.handleEditNewRoleInput = handleEditNewRoleInput
+            window.addNewRole = addNewRole
+            window.formatPhoneNumber = formatPhoneNumber
+            window.isNumberKey = isNumberKey
+            window.validatePhoneNumber = validatePhoneNumber
+            window.formatSalary = formatSalary
+
+            // Show Toast
+            function showToast(message, type = 'info') {
+                const toast = document.createElement('div')
+                toast.className = `toast toast-${type}`
+                toast.textContent = message
+                document.body.appendChild(toast)
+
+                setTimeout(() => {
+                    toast.classList.add('show')
+                }, 10)
+
+                setTimeout(() => {
+                    toast.classList.remove('show')
+                    setTimeout(() => toast.remove(), 300)
+                }, 3000)
+            }
+
+            // Handle Logout
+            function handleLogout() {
+                console.log("Logging out...")
+                try { if (salonAuth) { salonAuth.logout().catch(function () { }) } } catch (_) { }
+                // Clear all session storage items
+                try {
+                    sessionStorage.removeItem('salon_user_authenticated')
+                    sessionStorage.removeItem('salon_user_role')
+                    sessionStorage.removeItem('userSession')
+                    sessionStorage.removeItem('salon_user_id')
+                    sessionStorage.removeItem('salon_user_email')
+                } catch (_) { }
+                showToast("Logged out successfully!", "success")
+                setTimeout(function () { window.location.href = 'index.html' }, 200)
+                return false
+            }
+
+
+            // Make remaining functions globally accessible
+            window.showAddStaffForm = showAddStaffForm
+            window.closeStaffForm = closeStaffForm
+            window.editStaff = editStaff
+            window.deleteStaff = deleteStaff
+            window.searchStaff = searchStaff
+            window.searchRoles = searchRoles
+            window.refreshStaffList = refreshStaffList
+            window.editRole = editRole
+            window.deleteRole = deleteRole
+            window.handleLogout = handleLogout
+        </script>
+</body>
+
+</html>

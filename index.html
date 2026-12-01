@@ -1,0 +1,768 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Salon Billing System</title>
+    <style>
+      /* Critical CSS to prevent flash of old navigator on mobile/tablet */
+      @media (max-width: 1200px) {
+        .navbar {
+          transform: translateX(-100%) !important;
+          opacity: 0 !important;
+          visibility: hidden !important;
+          pointer-events: none !important;
+        }
+        .mobile-header-bar {
+          display: flex !important;
+          visibility: visible !important;
+          opacity: 1 !important;
+        }
+        .main-content {
+          margin-left: 0 !important;
+          width: 100% !important;
+          padding-top: 80px !important;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="auth.js"></script>
+    <style>
+      .login-overlay { position: fixed; inset: 0; background: linear-gradient(180deg, #f5f6f8 0%, #eef1f5 100%); display: none; align-items: center; justify-content: center; z-index: 10000; padding: 24px; }
+      .login-card { width: 100%; max-width: 520px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.08); overflow: hidden; }
+      .login-card-header { padding: 36px 28px 8px 28px; text-align: center; background: #ffffff; display: flex; flex-direction: column; align-items: center; }
+      .login-card-header .logo-feather { 
+        width: 120px; 
+        height: 120px; 
+        margin: 0 auto 24px; 
+        background: linear-gradient(135deg, #8B4513 0%, #D2691E 50%, #F4A460 100%); 
+        border-radius: 50% 20% 50% 20%; 
+        position: relative; 
+        transform: rotate(-15deg); 
+        box-shadow: 0 8px 24px rgba(139, 69, 19, 0.4); 
+        animation: logoFloatFeather 3s ease-in-out infinite; 
+        display: block; 
+      }
+      .login-card-header .logo-feather::before {
+        content: '';
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        background: linear-gradient(135deg, #A0522D 0%, #CD853F 50%, #DEB887 100%);
+        border-radius: 50% 20% 50% 20%;
+        opacity: 0.8;
+      }
+      .login-card-header .logo-feather::after {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        right: 20px;
+        bottom: 20px;
+        background: linear-gradient(135deg, #D2691E 0%, #F4A460 50%, #FFE4B5 100%);
+        border-radius: 50% 20% 50% 20%;
+        opacity: 0.6;
+      }
+      @keyframes logoFloatFeather {
+        0%, 100% { transform: rotate(-15deg) translateY(0px); box-shadow: 0 8px 24px rgba(139, 69, 19, 0.4); }
+        50% { transform: rotate(-15deg) translateY(-6px); box-shadow: 0 12px 32px rgba(139, 69, 19, 0.5); }
+      }
+      .login-brand { font-weight: 900; font-size: 36px; letter-spacing: 1px; color: #111827; }
+      .login-subtitle { margin-top: 4px; color: #6b7280; font-weight: 600; }
+      .login-caption { margin-top: 12px; color: #6b7280; }
+      .login-card-body { padding: 24px 28px 28px 28px; }
+      .login-type { display: flex; gap: 8px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+      .login-type button { flex: 1; padding: 10px 12px; border: none; background: transparent; border-radius: 8px; cursor: pointer; color: #6b7280; font-weight: 700; }
+      .login-type button.active { background: #111827; color: #ffd700; }
+      .form-group { margin-bottom: 14px; }
+      .form-group label { display: block; font-weight: 700; color: #111827; margin-bottom: 8px; }
+      .form-group input { width: 100%; padding: 14px 12px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 15px; background: #fffdd1; }
+      .form-group input:focus { outline: none; border-color: #111827; box-shadow: 0 0 0 3px rgba(17,24,39,0.08); background: #fffbc0; }
+      .password-input-container { position: relative; display: flex; align-items: center; }
+      .password-input { padding-right: 44px; }
+      .password-toggle-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #6b7280; }
+      .btn-login { width: 100%; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(180deg, #111827, #2b2f36); color: #ffffff; font-weight: 800; cursor: pointer; }
+      .btn-login:disabled { opacity: .6; cursor: not-allowed; }
+      .login-message { margin-top: 12px; font-size: 14px; text-align: center; display: none; padding: 10px; border-radius: 8px; }
+      .login-message.error { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+      .login-message.success { background: #dcfce7; color: #166534; border: 1px solid #a7f3d0; }
+      
+      /* Navbar Toggle States */
+      .navbar {
+        transition: transform 0.3s ease, opacity 0.3s ease;
+      }
+      
+      /* Mobile responsive navbar styles - includes tablets up to 1200px */
+      @media (max-width: 1200px) {
+        
+        /* Navbar hidden by default on mobile */
+        .navbar {
+          transform: translateX(-100%);
+          opacity: 0;
+          pointer-events: none;
+          /* Ensure column layout when shown */
+          flex-direction: column !important;
+          width: 280px !important;
+          height: 100vh !important;
+          position: fixed !important;
+          top: 0 !important;
+          left: 0 !important;
+          bottom: 0 !important;
+          border-right: 1px solid var(--border-light) !important;
+          border-bottom: none !important;
+          padding: 2rem 0 !important;
+        }
+        
+        /* Navbar visible when toggled - column layout */
+        .navbar.show {
+          transform: translateX(0);
+          opacity: 1;
+          pointer-events: auto;
+          flex-direction: column !important;
+          z-index: 1000 !important;
+        }
+        
+        .navbar.hidden {
+          transform: translateX(-100%);
+          opacity: 0;
+          pointer-events: none;
+        }
+        
+        /* Ensure navbar-brand stays in column */
+        .navbar.show .navbar-brand {
+          flex-direction: column !important;
+          margin-bottom: 3rem !important;
+          padding: 0 2rem !important;
+        }
+        
+        /* Ensure navbar-menu stays in column */
+        .navbar.show .navbar-menu {
+          flex-direction: column !important;
+          gap: 12px !important;
+          align-items: stretch !important;
+          width: 100% !important;
+          padding: 0 1.5rem !important;
+          overflow-x: visible !important;
+          flex-wrap: wrap !important;
+        }
+        
+        /* Ensure nav buttons are full width in column */
+        .navbar.show .nav-btn {
+          width: 100% !important;
+          padding: 16px 20px !important;
+          font-size: 15px !important;
+          justify-content: flex-start !important;
+          border-left: 4px solid transparent !important;
+          border-bottom: none !important;
+        }
+        
+        .navbar.show .nav-btn.active {
+          border-left: 4px solid var(--primary) !important;
+          border-bottom: none !important;
+        }
+        
+        .navbar.show .nav-btn.active::before {
+          display: block !important;
+        }
+        
+        /* Logo container in column */
+        .navbar.show .logo-container {
+          flex-direction: column !important;
+          gap: 12px !important;
+        }
+        
+        .navbar.show .logo-feather {
+          width: 50px !important;
+          height: 50px !important;
+        }
+        
+        .navbar.show .logo-main {
+          font-size: 18px !important;
+        }
+        
+        .navbar.show .logo-sub {
+          font-size: 9px !important;
+        }
+        
+        /* Add overlay when navbar is open on mobile */
+        .navbar-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0, 0, 0, 0.5);
+          z-index: 999;
+          display: none;
+          opacity: 0;
+          transition: opacity 0.3s ease;
+          pointer-events: none;
+        }
+        
+        .navbar-overlay.active {
+          display: block;
+          opacity: 1;
+          pointer-events: auto;
+        }
+      }
+      
+      /* Adjust main content when navbar is hidden - includes tablets up to 1200px */
+      @media (max-width: 1200px) {
+        .main-content {
+          margin-left: 0 !important;
+          width: 100% !important;
+          padding: 1.5rem !important;
+          padding-top: 80px !important; /* Space for mobile header */
+        }
+        
+        /* Page Header Mobile */
+        .page-header {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 1rem;
+          margin-bottom: 1.5rem;
+        }
+        
+        .page-header h2 {
+          display: none; /* Hide on mobile - shown in mobile-header-bar */
+        }
+        
+        .page-actions {
+          width: 100%;
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+        
+        .filter-group {
+          width: 100%;
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+        
+        .filter-input {
+          width: 100%;
+        }
+        
+        .page-actions .btn {
+          width: 100%;
+          justify-content: center;
+        }
+        
+        /* Stats Grid Mobile */
+        .stats-grid {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+        }
+        
+        .stat-card {
+          padding: 1.5rem;
+        }
+        
+        /* Charts Grid Mobile */
+        .charts-grid {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+        }
+        
+        .chart-card {
+          padding: 1.5rem;
+        }
+        
+        /* Table Mobile */
+        .table-card {
+          padding: 1rem;
+          overflow-x: auto;
+        }
+        
+        .table-wrapper {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        
+        .data-table {
+          min-width: 800px;
+          font-size: 13px;
+        }
+        
+        .data-table th,
+        .data-table td {
+          padding: 10px 8px;
+        }
+        
+        /* Ensure all icons are visible on mobile */
+        .nav-btn i,
+        .btn i,
+        .tab-btn i,
+        .stat-icon i,
+        .chart-card i,
+        i.fas,
+        i.far,
+        i.fab {
+          display: inline-block !important;
+          visibility: visible !important;
+          opacity: 1 !important;
+        }
+        
+        .stat-icon {
+          display: flex !important;
+          visibility: visible !important;
+          opacity: 1 !important;
+        }
+      }
+      
+      @media (max-width: 768px) {
+        .main-content {
+          padding: 1rem;
+          padding-top: 80px;
+        }
+        
+        .stat-card {
+          padding: 1rem;
+          flex-direction: column;
+          text-align: center;
+        }
+        
+        .stat-icon {
+          width: 60px;
+          height: 60px;
+          font-size: 24px;
+        }
+        
+        .chart-card {
+          padding: 1rem;
+        }
+        
+        .data-table {
+          font-size: 12px;
+        }
+        
+        .data-table th,
+        .data-table td {
+          padding: 8px 6px;
+        }
+      }
+    </style>
+    <script>
+
+      let currentLoginType = 'admin';
+      let isLoggingIn = false;
+
+      function showLogin() {
+        const overlay = document.getElementById('loginOverlay');
+        const dashboard = document.getElementById('rootDashboard');
+        if (overlay) overlay.style.display = 'flex';
+        if (dashboard) dashboard.style.display = 'none';
+        const form = document.getElementById('loginForm');
+        if (form) form.reset();
+        clearLoginMessage();
+      }
+
+      function showDashboard() {
+        const overlay = document.getElementById('loginOverlay');
+        const dashboard = document.getElementById('rootDashboard');
+        if (overlay) overlay.style.display = 'none';
+        if (dashboard) {
+          dashboard.style.display = 'block';
+          // Mobile header will be shown/hidden via CSS media queries
+        }
+        setupRoleBasedNavigation();
+        if (typeof window.initDashboard === 'function') window.initDashboard();
+      }
+
+      function setLoginMessage(msg, type) {
+        const el = document.getElementById('loginMessage');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = `login-message ${type}`;
+        el.style.display = 'block';
+      }
+
+      function clearLoginMessage() {
+        const el = document.getElementById('loginMessage');
+        if (!el) return;
+        el.textContent = '';
+        el.className = 'login-message';
+        el.style.display = 'none';
+      }
+
+      function setLoginLoading(loading) {
+        isLoggingIn = loading;
+        const btn = document.getElementById('loginBtn');
+        if (btn) btn.disabled = !!loading;
+      }
+
+      function initAuthUI() {
+        // Switch type
+        document.querySelectorAll('.login-type button').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            document.querySelectorAll('.login-type button').forEach(b => b.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            currentLoginType = e.currentTarget.dataset.type;
+            clearLoginMessage();
+            const title = document.getElementById('loginTitle');
+            title.textContent = currentLoginType === 'admin' ? 'Admin Login' : 'Staff Login';
+          });
+        });
+
+        const form = document.getElementById('loginForm');
+        if (form) {
+          form.addEventListener('submit', handleLoginSubmit);
+        }
+      }
+
+      async function handleLoginSubmit(e) {
+        e.preventDefault();
+        if (isLoggingIn) return;
+        const username = (document.getElementById('username') || {}).value?.trim();
+        const password = (document.getElementById('password') || {}).value;
+        if (!username || !password) {
+          setLoginMessage('Please enter both username and password', 'error');
+          return;
+        }
+        clearLoginMessage();
+        setLoginLoading(true);
+        try {
+          // Real Supabase Auth. Passwords are never stored in Supabase.
+          const result = await salonAuth.login(username, password);
+          // "Admin" tab must be the admin account, "Staff" tab must not be
+          if ((currentLoginType === 'admin') !== (result.role === 'admin')) {
+            await salonAuth.logout();
+            setLoginMessage(currentLoginType === 'admin'
+              ? 'This account is not an administrator. Use the Staff tab.'
+              : 'Administrators must log in using the Admin tab.', 'error');
+            return;
+          }
+          setLoginMessage('Login successful! Redirecting...', 'success');
+          setTimeout(() => { window.location.href = 'dashboard.html'; }, 600);
+        } catch (err) {
+          console.error('Login error', err);
+          setLoginMessage(err.code === 'salon/not-admin' ? err.message : salonAuth.friendlyError(err), 'error');
+        } finally {
+          setLoginLoading(false);
+        }
+      }
+
+      // Role-based nav already uses salon_user_role
+      window.addEventListener('DOMContentLoaded', function() {
+        initAuthUI();
+        // Wait for Supabase to restore the signed-in user (if any) before deciding what to show
+        showLogin();
+        salonAuth.ready.then(function(user) {
+          if (user) {
+            salonAuth.syncSession(user);
+            showDashboard();
+          }
+        });
+        // Provide a logout handler
+        if (!window.handleLogout) {
+          window.handleLogout = async function() {
+            try { if (salonAuth) { await salonAuth.logout().catch(function(){}) } } catch(_) {}
+            // Clear all session storage items explicitly
+            try {
+              sessionStorage.removeItem('salon_user_authenticated');
+              sessionStorage.removeItem('salon_user_role');
+              sessionStorage.removeItem('userSession');
+              sessionStorage.removeItem('salon_user_id');
+              sessionStorage.removeItem('salon_user_email');
+            } catch(_) {}
+            showLogin();
+            showToast('Logged out successfully', 'success');
+            setTimeout(function(){ window.location.hash = ''; window.location.reload(); }, 100);
+            return false;
+          }
+        } else {
+          const original = window.handleLogout;
+          window.handleLogout = async function() {
+            try { original(); } catch(_) {}
+            try { if (salonAuth) { await salonAuth.logout().catch(function(){}) } } catch(_) {}
+            // Clear all session storage items explicitly
+            try {
+              sessionStorage.removeItem('salon_user_authenticated');
+              sessionStorage.removeItem('salon_user_role');
+              sessionStorage.removeItem('userSession');
+              sessionStorage.removeItem('salon_user_id');
+              sessionStorage.removeItem('salon_user_email');
+            } catch(_) {}
+            showLogin();
+            setTimeout(function(){ window.location.hash = ''; window.location.reload(); }, 100);
+            return false;
+          };
+        }
+      });
+    </script>
+    <script src="app.js"></script>
+    <script>
+      // Refresh Data Function for Index Page
+      function refreshData() {
+        console.log("Refreshing data...")
+        
+        // Wait a bit for functions to be available
+        setTimeout(() => {
+          if (typeof loadAllData === 'function') {
+            loadAllData().then(() => {
+              // Check if we're on reports page and render accordingly
+              if (typeof renderReportsPage === 'function' && document.getElementById("app")) {
+                renderReportsPage(document.getElementById("app"))
+              } else if (typeof renderDashboard === 'function') {
+                renderDashboard()
+              }
+              showToast("Data refreshed successfully!", "success")
+            }).catch(error => {
+              console.error("Error refreshing data:", error)
+              showToast("Error refreshing data: " + error.message, "error")
+            })
+          } else {
+            showToast("Refresh functionality not available. Please wait a moment and try again.", "info")
+          }
+        }, 100)
+      }
+
+      // Show Toast
+      function showToast(message, type = "info") {
+        const toast = document.createElement("div")
+        toast.className = `toast toast-${type}`
+        toast.textContent = message
+        document.body.appendChild(toast)
+
+        setTimeout(() => {
+          toast.classList.add("show")
+        }, 10)
+
+        setTimeout(() => {
+          toast.classList.remove("show")
+          setTimeout(() => toast.remove(), 300)
+        }, 3000)
+      }
+
+      // Setup role-based navigation
+      function setupRoleBasedNavigation() {
+        const userRole = sessionStorage.getItem('salon_user_role');
+        const staffManagementBtn = document.getElementById('staffManagementBtn');
+        
+        console.log('🔐 Setting up role-based navigation for role:', userRole);
+        console.log('👥 Staff management button found:', !!staffManagementBtn);
+        
+        if (userRole === 'admin') {
+          // Admin can see all menu items including staff management
+          if (staffManagementBtn) {
+            staffManagementBtn.style.display = 'block';
+            console.log('✅ Admin: Staff management button shown');
+          } else {
+            console.warn('⚠️ Staff management button not found for admin');
+          }
+        } else if (userRole === 'staff') {
+          // Staff cannot see staff management
+          if (staffManagementBtn) {
+            staffManagementBtn.style.display = 'none';
+            console.log('✅ Staff: Staff management button hidden');
+          } else {
+            console.warn('⚠️ Staff management button not found for staff');
+          }
+        } else {
+          console.warn('⚠️ Unknown role:', userRole);
+          // Default: hide staff management for unknown roles
+          if (staffManagementBtn) {
+            staffManagementBtn.style.display = 'none';
+          }
+        }
+      }
+
+      // Toggle Navbar Function
+      function toggleNavbar() {
+        const navbar = document.getElementById('mainNavbar');
+        const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+        const overlay = document.getElementById('navbarOverlay');
+        
+        if (!navbar) {
+          console.warn('Navbar element not found');
+          return;
+        }
+        
+        const isShowing = navbar.classList.contains('show');
+        
+        if (isShowing) {
+          // Hide navbar
+          navbar.classList.remove('show');
+          navbar.classList.add('hidden');
+          if (mobileToggleBtn) mobileToggleBtn.classList.remove('active');
+          if (overlay) overlay.classList.remove('active');
+        } else {
+          // Show navbar
+          navbar.classList.remove('hidden');
+          navbar.classList.add('show');
+          if (mobileToggleBtn) mobileToggleBtn.classList.add('active');
+          if (overlay) overlay.classList.add('active');
+        }
+      }
+      
+      // Close navbar when clicking on a nav link (mobile)
+      function setupNavbarCloseOnClick() {
+        const navLinks = document.querySelectorAll('.nav-btn');
+        navLinks.forEach(link => {
+          link.addEventListener('click', () => {
+            // Only close on mobile/tablet
+            if (window.innerWidth <= 1200) {
+              toggleNavbar();
+            }
+          });
+        });
+      }
+      
+      // Initialize navbar toggle on page load
+      window.addEventListener('DOMContentLoaded', function() {
+        // Setup navbar close on click
+        setTimeout(() => {
+          setupNavbarCloseOnClick();
+        }, 500);
+        
+        // Close navbar on window resize if it's desktop size
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            const navbar = document.getElementById('mainNavbar');
+            const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+            const overlay = document.getElementById('navbarOverlay');
+            
+            if (window.innerWidth > 1200) {
+              // On desktop, always show navbar
+              if (navbar) {
+                navbar.classList.remove('hidden', 'show');
+              }
+              if (mobileToggleBtn) mobileToggleBtn.classList.remove('active');
+              if (overlay) overlay.classList.remove('active');
+            }
+          }, 250);
+        });
+      });
+
+      // Make functions globally accessible
+      window.refreshData = refreshData
+      window.showToast = showToast
+      window.setupRoleBasedNavigation = setupRoleBasedNavigation
+      window.toggleNavbar = toggleNavbar
+    </script>
+    <link rel="stylesheet" href="theme.css" />
+  <script src="theme.js" defer></script>
+</head>
+  <body>
+    <div id="loginOverlay" class="login-overlay">
+      <div class="login-card">
+        <div class="login-card-header">
+          <div class="logo-feather"></div>
+          <div class="login-brand">SILK & SHINE</div>
+          <div class="login-subtitle">UNISEX SALON</div>
+          <div class="login-caption">Sign in to access your dashboard</div>
+          <div id="loginTitle" style="margin-top:10px;font-weight:700;color:#111827;display:none">Admin Login</div>
+        </div>
+        <div class="login-card-body">
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="username">Username</label>
+              <input type="text" id="username" placeholder="Enter username" required />
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <div class="password-input-container">
+                <input type="password" id="password" class="password-input" placeholder="Enter password" required />
+                <button type="button" class="password-toggle-btn" onclick="(function(){const i=document.getElementById('password');i.type=i.type==='password'?'text':'password';})()"><i class="fas fa-eye"></i></button>
+              </div>
+            </div>
+            <button id="loginBtn" type="submit" class="btn-login">Login</button>
+            <div id="loginMessage" class="login-message"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div id="rootDashboard" class="dashboard" style="display:none;">
+      <!-- Navbar Overlay (for mobile) -->
+      <div id="navbarOverlay" class="navbar-overlay" onclick="toggleNavbar()"></div>
+      
+      <!-- Mobile Header Bar -->
+      <header class="mobile-header-bar">
+        <button id="mobileToggleBtn" class="mobile-toggle-btn" onclick="toggleNavbar()" aria-label="Toggle navigation">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="mobile-header-title">
+          <i class="fas fa-chart-bar"></i>
+          <span>Reports & Analytics</span>
+        </div>
+      </header>
+      
+      <nav class="navbar" id="mainNavbar">
+        <div class="navbar-brand">
+          <div class="logo-container">
+            <div class="logo-feather" onclick="showLogin()" title="Show Login" style="cursor:pointer;"></div>
+            <div class="logo-text">
+              <span class="logo-main">SILK & SHINE</span>
+              <span class="logo-sub">UNISEX SALON</span>
+            </div>
+          </div>
+        </div>
+        <div class="navbar-menu">
+          <a href="dashboard.html" class="nav-btn"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="index.html" class="nav-btn active">
+            <i class="fas fa-chart-bar"></i> Reports & Analytics
+          </a>
+          <a href="bill.html" class="nav-btn">
+            <i class="fas fa-receipt"></i> Billing
+          </a>
+          <a href="customer.html" class="nav-btn">
+            <i class="fas fa-users"></i> Customer Management
+          </a>
+          <a href="expenses.html" class="nav-btn">
+            <i class="fas fa-money-bill"></i> Expenses
+          </a>
+        <a href="services.html" class="nav-btn">
+          <i class="fas fa-cut"></i> Services
+        </a>
+        <a href="products.html" class="nav-btn">
+          <i class="fas fa-box"></i> Products
+        </a>
+          <a href="staff.html" class="nav-btn" id="staffManagementBtn" style="display: none;">
+            <i class="fas fa-users"></i> Staff Management
+          </a>
+          <a href="#" class="nav-btn" onclick="return handleLogout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+      </nav>
+
+      <div class="main-content">
+        <div class="page-header">
+          <h2><i class="fas fa-chart-bar"></i> Reports & Analytics</h2>
+          <div class="page-actions">
+            <div class="filter-group">
+              <select id="dateRange" class="filter-input" onchange="updateDateRange()">
+                <option value="lastday">Last Day</option>
+                <option value="today" selected>Today</option>
+                <option value="lastmonth">Last Month</option>
+                <option value="thismonth">This Month</option>
+                <option value="custom">Custom Range</option>
+              </select>
+              <input type="date" id="fromDate" class="filter-input" style="display:none;">
+              <input type="date" id="toDate" class="filter-input" style="display:none;">
+              <button class="btn btn-secondary" onclick="filterReports()">Filter</button>
+              <button class="btn btn-secondary" onclick="downloadReport()">
+                <i class="fas fa-download"></i> Download Report
+              </button>
+            </div>
+            <button class="btn btn-secondary" onclick="refreshData()">
+              <i class="fas fa-sync"></i> Refresh
+            </button>
+          </div>
+        </div>
+        <div id="app"></div>
+      </div>
+    </div>
+  </body>
+</html>
