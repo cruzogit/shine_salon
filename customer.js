@@ -7,6 +7,16 @@ let filteredCustomers = []
 // Data access and auth come from auth.js (Supabase)
 let db = salonDb
 
+// Escape user-entered text before putting it into innerHTML
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 // Initialize App
 document.addEventListener("DOMContentLoaded", () => {
   console.log('🎯 Customer Management page loaded, initializing...')

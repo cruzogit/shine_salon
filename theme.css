@@ -1,4 +1,4 @@
-/* Silk & Shine theme: purple sidebar, soft cards, modern tables.
+﻿/* Silk & Shine theme: purple sidebar, soft cards, modern tables.
    Loaded LAST on every page so it overrides styles.css and the per-page inline styles. */
 
 :root {
@@ -68,6 +68,8 @@ body {
 }
 .nav-btn.active i { color: #ffffff; }
 .nav-btn.active::before { display: none; }
+/* The script shows this link with display:block for admins, which breaks the icon+text row */
+#staffManagementBtn[style*="block"] { display: flex !important; }
 
 .sidebar-user {
   margin: 0.75rem 0.9rem 0;
@@ -301,7 +303,124 @@ input[type="tel"], input[type="email"], input[type="date"], input[type="password
 .mobile-toggle-btn { background: #7c3aed; color: #fff; }
 .toast { border-radius: 12px; }
 
-/* Sidebar becomes a slide-in drawer on small screens (unchanged behaviour), content goes full width */
+/* =====================================================================
+   Tablet + phone layout (everything below 1200px)
+   The sidebar turns into a slide-out drawer; styles.css gives that drawer
+   a white background with !important, so the purple look is re-applied here.
+   ===================================================================== */
 @media (max-width: 1200px) {
-  .main-content { margin-left: 0; width: 100%; }
+  /* ---- Drawer ---- */
+  .navbar,
+  .navbar.show {
+    background: linear-gradient(180deg, #2e1065 0%, #3b0f8c 55%, #4c1d95 100%) !important;
+    border-right: none !important;
+    width: min(300px, 85vw) !important;
+    padding: 1.25rem 0 1rem !important;
+    box-shadow: 8px 0 32px rgba(15, 5, 40, 0.45);
+    overflow-y: auto;
+  }
+  /* The drawer must sit above its dark overlay or taps hit the overlay instead of the links.
+     Higher specificity than any page-level `.navbar.show { z-index: 1000 !important }`. */
+  html body .dashboard .navbar,
+  html body .dashboard .navbar.show { z-index: 2000 !important; }
+  html body .dashboard .navbar-overlay { z-index: 1900 !important; }
+  html body .mobile-header-bar { z-index: 1500 !important; }
+  .navbar.show .navbar-brand { margin-bottom: 1.25rem !important; padding: 0 1rem !important; }
+  .navbar.show .logo-main { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; background: none !important; }
+  .navbar.show .logo-sub { color: #c4b5fd !important; -webkit-text-fill-color: #c4b5fd !important; background: none !important; }
+  .navbar.show .navbar-menu { gap: 4px !important; padding: 0 0.9rem !important; flex: 1; }
+  .navbar.show .nav-btn {
+    padding: 13px 14px !important;
+    font-size: 14.5px !important;
+    font-weight: 500;
+    color: #d8ccff !important;
+    background: transparent !important;
+    border-left: none !important;
+    border-radius: 10px !important;
+    min-height: 46px;
+  }
+  .navbar.show .nav-btn i {
+    color: #b9a6f7 !important;
+    font-size: 16px !important;
+    width: 20px;
+    margin-right: 0 !important;
+    text-align: center;
+  }
+  .navbar.show .nav-btn:hover,
+  .navbar.show .nav-btn:focus,
+  .navbar.show .nav-btn:active {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    transform: none !important;
+  }
+  .navbar.show .nav-btn:hover i, .navbar.show .nav-btn:focus i { color: #ffffff !important; }
+  .navbar.show .nav-btn.active {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(109, 40, 217, 0.45);
+  }
+  .navbar.show .nav-btn.active i { color: #ffffff !important; }
+  .navbar-overlay.active { background: rgba(15, 5, 40, 0.55); }
+
+  /* ---- Page frame ---- */
+  .mobile-header-bar { background: #2e1065 !important; height: 64px; padding: 0 1rem; }
+  .main-content { padding: 80px 1.25rem 2rem !important; margin-left: 0 !important; width: 100% !important; max-width: 100% !important; }
+  .page-header { gap: 0.75rem; margin-bottom: 1.1rem; }
+  .page-header h2 { font-size: 1.3rem; }
+  .page-actions, .page-actions .filter-group { width: 100%; }
+  .filter-group { gap: 8px; }
+
+  /* ---- Cards: two per row on tablets ---- */
+  .stats-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 0.85rem; }
+  #topCards, #bottomCards { grid-template-columns: repeat(2, 1fr) !important; }
+  .charts-grid { grid-template-columns: 1fr !important; }
+  .stat-value { font-size: 1.5rem; }
+
+  /* ---- Tables scroll sideways instead of squashing or overflowing ---- */
+  .table-container, .table-wrapper, .table-card, .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .data-table { min-width: 640px; }
+
+  /* ---- Forms and dialogs ---- */
+  .billing-container { grid-template-columns: 1fr !important; }
+  .bill-preview { position: static !important; }
+  .form-row { grid-template-columns: repeat(2, 1fr) !important; }
+  .modal-content { width: 94% !important; max-width: 640px; max-height: 92vh; overflow-y: auto; }
+
+  /* ---- Easier touch targets ---- */
+  .btn, .filter-input, select, input[type="text"], input[type="number"], input[type="tel"],
+  input[type="email"], input[type="date"], input[type="password"] { min-height: 42px; }
+  .btn-sm { min-height: 36px; }
+  .tab-btn { min-height: 42px; }
+}
+
+/* Tablets (561-1200px): action buttons sit in a wrapping row instead of stacking full width */
+@media (min-width: 561px) and (max-width: 1200px) {
+  .page-actions { flex-direction: row !important; flex-wrap: wrap; align-items: center; }
+  .page-actions .filter-group { flex-direction: row !important; flex-wrap: wrap; align-items: center; width: auto; }
+  .page-actions .filter-group > *, .page-actions > .btn, .page-actions .btn { width: auto !important; flex: 0 0 auto; }
+  .page-actions .filter-group .search-container { flex: 1 1 240px; width: auto !important; min-width: 220px; }
+  .page-actions .filter-group select { width: auto !important; min-width: 150px; }
+}
+
+/* Top bar title (was dark text on dark purple) */
+.mobile-header-title, .mobile-header-title span, .mobile-header-title i { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+.mobile-header-title { font-weight: 600; display: flex; align-items: center; gap: 10px; }
+
+/* Phones: stack everything */
+@media (max-width: 768px) {
+  .main-content { padding: 76px 0.9rem 1.5rem !important; }
+  .dash-grid { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 560px) {
+  .page-actions { flex-direction: column; align-items: stretch; }
+  .page-actions .filter-group { flex-direction: column; align-items: stretch; }
+  .page-actions .filter-group > *, .page-actions .btn { width: 100% !important; }
+  .page-actions .btn { justify-content: center; }
+  .stats-grid, #topCards, #bottomCards { grid-template-columns: 1fr !important; }
+  .form-row { grid-template-columns: 1fr !important; }
+  .page-header h2 { font-size: 1.15rem; }
+}
+/* Large tablets in landscape (about 1024-1200px) keep two columns of charts when there is room */
+@media (min-width: 900px) and (max-width: 1200px) {
+  .charts-grid { grid-template-columns: repeat(2, 1fr) !important; }
 }
