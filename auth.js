@@ -263,7 +263,17 @@
     return { user: user, role: role }
   }
   async function logout() {
-    try { await sb.auth.signOut() } catch (_) {}
+    // Ask Supabase to end the session everywhere. If that call fails for any reason, signOut returns an
+    // error WITHOUT clearing the local session, so clear it locally as well - logout must always work.
+    try {
+      const res = await sb.auth.signOut()
+      if (res && res.error) await sb.auth.signOut({ scope: 'local' })
+    } catch (_) {
+      try { await sb.auth.signOut({ scope: 'local' }) } catch (_) {}
+    }
+    try {
+      Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('sb-') === 0) sessionStorage.removeItem(k) })
+    } catch (_) {}
     syncSession(null)
   }
 
