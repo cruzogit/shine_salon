@@ -1,4 +1,4 @@
-﻿# Local tooling / one-off scripts that should not be published
+# Local tooling / one-off scripts that should not be published
 .claude/
 migrate.html
 *.log
@@ -6,3 +6,8 @@ migrate.html
 Thumbs.db
 node_modules/
 .vercel
+reel
+
+reel2
+
+scratch_pylib/

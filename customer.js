@@ -284,6 +284,9 @@ function renderCustomerTable() {
             <button class="action-btn btn-view" onclick="viewCustomerDetails('${customer.id}')" title="View Details">
               <i class="fas fa-eye"></i>
             </button>
+            <button class="action-btn btn-bill" onclick="billCustomer('${customer.id}')" title="Create a bill for this customer">
+              <i class="fas fa-file-invoice"></i>
+            </button>
             <button class="action-btn btn-whatsapp" onclick="shareCustomerViaWhatsApp('${customer.id}')" title="Share on WhatsApp">
               <i class="fab fa-whatsapp"></i>
             </button>
@@ -629,6 +632,15 @@ function handleLogout() {
 
 // Make functions globally accessible
 window.viewCustomerDetails = viewCustomerDetails
+
+// Open the billing page with this customer already filled in
+function billCustomer(customerId) {
+  const customer = customersList.find((c) => c.id === customerId)
+  const mobile = ((customer && customer.mobile) || '').replace(/\D/g, '').slice(-10)
+  if (!mobile) { alert('This customer has no mobile number saved.'); return }
+  window.location.href = 'bill.html?mobile=' + encodeURIComponent(mobile)
+}
+window.billCustomer = billCustomer
 window.closeCustomerModal = closeCustomerModal
 window.shareCustomerViaWhatsApp = shareCustomerViaWhatsApp
 window.closeWhatsAppModal = closeWhatsAppModal

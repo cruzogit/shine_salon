@@ -94,3 +94,14 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addUserCard)
   else addUserCard()
 })()
+
+// Prefetch/prerender internal pages on hover so navbar clicks feel instant (Chrome/Edge; ignored elsewhere)
+;(function () {
+  if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return
+  const s = document.createElement('script')
+  s.type = 'speculationrules'
+  s.textContent = JSON.stringify({
+    prerender: [{ where: { href_matches: '/*.html' }, eagerness: 'moderate' }]
+  })
+  document.head.appendChild(s)
+})()

@@ -1,4 +1,4 @@
-﻿// Expenses Management Module
+// Expenses Management Module
 // This file contains all expense-related functionality
 
 // Global State for Expenses (namespaced to avoid collisions)
@@ -266,7 +266,7 @@ function renderExpensesPage(container) {
   container.innerHTML = `
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f9a8d4 0%, #f5576c 100%);">
                     <i class="fas fa-money-bill-wave"></i>
                 </div>
                 <div class="stat-content">
@@ -310,7 +310,7 @@ function renderExpensesPage(container) {
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon" style="background: linear-gradient(135deg, #7c3aed 0%, #764ba2 100%);">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #ec1e8c 0%, #ec1e8c 100%);">
                     <i class="fas fa-trophy"></i>
                 </div>
                 <div class="stat-content">
@@ -321,7 +321,7 @@ function renderExpensesPage(container) {
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon" style="background: linear-gradient(135deg, #9c88ff 0%, #ff9ff3 100%);">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f58ac0 0%, #ff9ff3 100%);">
                     <i class="fas fa-percentage"></i>
                 </div>
                 <div class="stat-content">
@@ -452,7 +452,7 @@ function renderExpensesList(expenses) {
         <h4>${escapeHtml(expense.name)}</h4>
         <p>${escapeHtml(expense.description || 'No description')}</p>
         <span class="expense-date">${new Date(expense.date).toLocaleDateString()}</span>
-        ${expense.category ? `<span style="background:#ede9fe; color:#5b21b6; padding:2px 10px; border-radius:999px; font-size:0.75rem; font-weight:600; margin-left:8px;">${escapeHtml(expense.category)}</span>` : ''}
+        ${expense.category ? `<span style="background:#fce7f3; color:#b30f66; padding:2px 10px; border-radius:999px; font-size:0.75rem; font-weight:600; margin-left:8px;">${escapeHtml(expense.category)}</span>` : ''}
       </div>
       <div class="expense-amount">
         <span class="amount">₹${(Number(expense.amount) || 0).toFixed(2)}</span>
@@ -894,8 +894,8 @@ function initializeDailyExpensesChart() {
       datasets: [{
         label: "Daily Expenses (₹)",
         data: expensesData,
-        backgroundColor: "rgba(124, 58, 237, 0.8)",
-        borderColor: "#7c3aed",
+        backgroundColor: "rgba(233, 30, 140, 0.8)",
+        borderColor: "#ec1e8c",
         borderWidth: 2,
         borderRadius: 6
       }]
@@ -985,7 +985,7 @@ function initializeCategoryChart(periodExpenses) {
   }
   canvas.style.display = 'block'; empty.style.display = 'none'
 
-  const colors = ['#7c3aed', '#a78bfa', '#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#818cf8', '#fb923c', '#94a3b8']
+  const colors = ['#ec1e8c', '#f58ac0', '#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#818cf8', '#fb923c', '#94a3b8']
   const shown = sorted.slice(0, 8)
   // Everything beyond the top 8, plus any category named "Others", forms a single "Others" slice
   const rest = sorted.slice(8).reduce((t, x) => t + x[1], 0) + othersOwn
@@ -1017,7 +1017,7 @@ function initializeCategoryChart(periodExpenses) {
         const y = (chartArea.top + chartArea.bottom) / 2
         ctx.save()
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-        ctx.fillStyle = '#1e1b4b'; ctx.font = '700 20px Inter, sans-serif'
+        ctx.fillStyle = '#17121a'; ctx.font = '700 20px Inter, sans-serif'
         ctx.fillText(money(total), x, y - 8)
         ctx.fillStyle = '#94a3b8'; ctx.font = '12px Inter, sans-serif'
         ctx.fillText('Total spent', x, y + 12)

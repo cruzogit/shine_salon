@@ -1,4 +1,4 @@
-﻿      // Global State
+      // Global State
       let currentUser = { uid: 'salon-user', email: 'salon@local.com' }
       let staffList = []
       let clientList = []
@@ -131,7 +131,12 @@ let db = salonDb
           billsList = billSnap.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
           // New-customer id was picked before existing ids were known: pick again if the form is still untouched
           const mobileEl = document.getElementById('clientMobile')
-          if (mobileEl && !mobileEl.value && !currentEditingBillId) generateCustomerId()
+          // Coming from Customer Management -> Bill button: prefill that customer
+          const wanted = (new URLSearchParams(window.location.search).get('mobile') || '').replace(/\D/g, '').slice(-10)
+          if (mobileEl && wanted && !currentEditingBillId) {
+            mobileEl.value = wanted
+            fetchClientDetails()
+          } else if (mobileEl && !mobileEl.value && !currentEditingBillId) generateCustomerId()
         } catch (error) {
           console.error('Error loading bills/clients:', error)
         }
@@ -154,7 +159,8 @@ let db = salonDb
                   <div class="form-group">
                     <label>Mobile Number *</label>
                     <div style="position: relative;">
-                      <input type="tel" id="clientMobile" placeholder="Enter 10-digit mobile number (e.g., 9876543210)" required oninput="fetchClientDetails()" style="padding-right: 40px;" maxlength="10">
+                      <input type="tel" id="clientMobile" placeholder="Enter 10-digit mobile number (e.g., 9876543210)" required oninput="fetchClientDetails()" onblur="setTimeout(hideClientSuggestions, 150)" autocomplete="off" inputmode="numeric" style="padding-right: 40px;" maxlength="10">
+                      <div id="clientSuggest" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid #f1d5e4;border-radius:12px;box-shadow:0 14px 34px rgba(233, 30, 140,.18);z-index:50;max-height:300px;overflow-y:auto;"></div>
                       <div id="clientSearchIndicator" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: none;">
                         <i class="fas fa-spinner fa-spin" style="color: var(--primary);"></i>
                       </div>
@@ -356,7 +362,7 @@ let db = salonDb
         content.innerHTML = `
           <div style="margin-bottom: 2rem;">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;" class="dashboard-cards">
-              <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);" class="dashboard-card">
+              <div style="background: linear-gradient(135deg, #15151d 0%, #ec1e8c 100%); color: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);" class="dashboard-card">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
                   <div>
                     <h3 style="margin: 0; font-size: 0.9rem; opacity: 0.9; font-weight: 500;">Total Bills</h3>
@@ -417,7 +423,7 @@ let db = salonDb
             <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;" class="table-container">
               <table style="width: 100%; border-collapse: collapse; min-width: 800px;" class="data-table">
                 <thead>
-                  <tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                  <tr style="background: linear-gradient(135deg, #15151d 0%, #ec1e8c 100%); color: white;">
                     <th style="padding: 1rem; text-align: left; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Date & Time</th>
                     <th style="padding: 1rem; text-align: left; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Bill ID</th>
                     <th style="padding: 1rem; text-align: left; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Client</th>
@@ -446,7 +452,7 @@ let db = salonDb
                             </div>
                           </td>
                           <td style="padding: 1rem;">
-                            <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.8rem; white-space: nowrap; display: inline-block;">${escapeHtml(billLabel(bill))}</span>
+                            <span style="background: linear-gradient(135deg, #15151d 0%, #ec1e8c 100%); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.8rem; white-space: nowrap; display: inline-block;">${escapeHtml(billLabel(bill))}</span>
                           </td>
                           <td style="padding: 1rem; color: #1e293b; font-weight: 500;">${escapeHtml(bill.clientName)}</td>
                           <td style="padding: 1rem; color: #64748b;">${escapeHtml(bill.staffName)}</td>
@@ -462,7 +468,7 @@ let db = salonDb
                               <button class="btn btn-sm" onclick="editBill('${bill.id}')" style="background: #ffa502; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 0.25rem;" onmouseover="this.style.background='#ff8c00'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(255, 165, 2, 0.4)'" onmouseout="this.style.background='#ffa502'; this.style.transform='translateY(0)'; this.style.boxShadow='none'">
                                 <i class="fas fa-edit"></i> Edit
                               </button>
-                              <button class="btn btn-sm" onclick="printBill('${bill.id}')" style="background: #667eea; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 0.25rem;" onmouseover="this.style.background='#5a67d8'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(102, 126, 234, 0.4)'" onmouseout="this.style.background='#667eea'; this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                              <button class="btn btn-sm" onclick="printBill('${bill.id}')" style="background: #15151d; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 0.25rem;" onmouseover="this.style.background='#5a67d8'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(102, 126, 234, 0.4)'" onmouseout="this.style.background='#15151d'; this.style.transform='translateY(0)'; this.style.boxShadow='none'">
                                 <i class="fas fa-print"></i> Print
                               </button>
                             </div>
@@ -894,6 +900,55 @@ let db = salonDb
         }
       }
 
+      // ---- Customer suggestions while typing a partial mobile number ----
+      function hideClientSuggestions() {
+        const box = document.getElementById('clientSuggest')
+        if (box) { box.style.display = 'none'; box.innerHTML = '' }
+      }
+
+      function showClientSuggestions(digits) {
+        const box = document.getElementById('clientSuggest')
+        if (!box) return
+        if (!digits) { hideClientSuggestions(); return }
+        const matches = clientList
+          .filter((c) => String(c.mobile || '').replace(/\D/g, '').includes(digits))
+          .sort((a, b) => {
+            // numbers that START with what was typed come first
+            const am = String(a.mobile || '').startsWith(digits) ? 0 : 1
+            const bm = String(b.mobile || '').startsWith(digits) ? 0 : 1
+            return am - bm || String(a.name || '').localeCompare(String(b.name || ''))
+          })
+          .slice(0, 8)
+        if (!matches.length) {
+          box.innerHTML = '<div style="padding:10px 14px;color:var(--text-light);font-size:.85rem;">No saved customer matches. Keep typing for a new customer.</div>'
+          box.style.display = 'block'
+          return
+        }
+        box.innerHTML = matches.map((c) =>
+          '<div class="client-suggest-item" data-mobile="' + escapeHtml(String(c.mobile || '')) + '" ' +
+          'style="padding:10px 14px;cursor:pointer;border-bottom:1px solid #f0ecfa;display:flex;justify-content:space-between;gap:12px;">' +
+          '<span style="font-weight:600;color:var(--text,#17121a);">' + escapeHtml(c.name || '') + '</span>' +
+          '<span style="color:var(--text-light);">' + escapeHtml(String(c.mobile || '')) + '</span></div>'
+        ).join('')
+        box.style.display = 'block'
+        box.querySelectorAll('.client-suggest-item').forEach((el) => {
+          el.addEventListener('mousedown', (e) => {   // mousedown fires before the input loses focus
+            e.preventDefault()
+            pickClientByMobile(el.getAttribute('data-mobile'))
+          })
+          el.addEventListener('mouseenter', () => { el.style.background = '#fdf2f8' })
+          el.addEventListener('mouseleave', () => { el.style.background = '' })
+        })
+      }
+
+      function pickClientByMobile(mobile) {
+        const input = document.getElementById('clientMobile')
+        if (input) input.value = String(mobile || '').replace(/\D/g, '').slice(-10)
+        hideClientSuggestions()
+        fetchClientDetails()
+      }
+      window.pickClientByMobile = pickClientByMobile
+
       // Debounce timer for client search
       let clientSearchTimeout = null
 
@@ -908,14 +963,20 @@ let db = salonDb
           clearTimeout(clientSearchTimeout)
         }
         
-        if (mobile.length < 10) {
-          // Clear fields if mobile number is too short
+        // Keep digits only
+        const digits = mobile.replace(/\D/g, '')
+        if (digits !== mobile) { document.getElementById("clientMobile").value = digits }
+
+        if (digits.length < 10) {
+          // Partial number: offer matching customers to pick from (no need to type the full number)
           document.getElementById("clientName").value = ''
           document.getElementById("clientEmail").value = ''
           if (clientHistoryDiv) clientHistoryDiv.style.display = "none"
           if (searchIndicator) searchIndicator.style.display = "none"
+          showClientSuggestions(digits)
           return
         }
+        hideClientSuggestions()
 
         // Validate mobile number format (basic validation)
         const mobileRegex = /^[6-9]\d{9}$/
@@ -1698,7 +1759,7 @@ Thank you for your business!`
                   }
                   
                   .invoice-header {
-                      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                      background: linear-gradient(135deg, #15151d 0%, #ec1e8c 100%);
                       color: white;
                       padding: 40px;
                       text-align: center;
@@ -1752,11 +1813,11 @@ Thank you for your business!`
                       padding: 30px;
                       background: #f8fafc;
                       border-radius: 8px;
-                      border-left: 4px solid #667eea;
+                      border-left: 4px solid #15151d;
                   }
                   
                   .info-section h3 {
-                      color: #667eea;
+                      color: #15151d;
                       font-size: 1.1rem;
                       font-weight: 600;
                       margin-bottom: 15px;
@@ -1792,7 +1853,7 @@ Thank you for your business!`
                   }
                   
                   .services-table thead {
-                      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                      background: linear-gradient(135deg, #15151d 0%, #ec1e8c 100%);
                       color: white;
                   }
                   
@@ -1844,7 +1905,7 @@ Thank you for your business!`
                   }
                   
                   .grand-total {
-                      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                      background: linear-gradient(135deg, #15151d 0%, #ec1e8c 100%);
                       color: white;
                       padding: 20px;
                       border-radius: 8px;
@@ -1882,7 +1943,7 @@ Thank you for your business!`
                   .thank-you {
                       font-size: 1.1rem;
                       font-weight: 600;
-                      color: #667eea;
+                      color: #15151d;
                       margin-bottom: 10px;
                   }
                   
@@ -2024,7 +2085,7 @@ Thank you for your business!`
           case 'Cash': return '#43e97b'
           case 'Card': return '#4facfe'
           case 'UPI': return '#ffa502'
-          default: return '#667eea'
+          default: return '#15151d'
         }
       }
 

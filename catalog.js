@@ -148,7 +148,7 @@ function render() {
     return
   }
   body.innerHTML = shown.map(i => {
-    const cat = `<span style="background:#ede9fe; color:#5b21b6; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:600;">${escapeHtml(i.category || 'Uncategorized')}</span>`
+    const cat = `<span style="background:#fce7f3; color:#b30f66; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:600;">${escapeHtml(i.category || 'Uncategorized')}</span>`
     const actions = `
       <button class="btn btn-sm btn-secondary" onclick="showItemForm('${i.id}')" title="Edit"><i class="fas fa-edit"></i></button>
       <button class="btn btn-sm btn-danger" onclick="deleteItem('${i.id}')" title="Delete"><i class="fas fa-trash"></i></button>`
