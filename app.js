@@ -258,7 +258,7 @@ function renderReportsPage(container) {
   container.innerHTML = `
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-icon" style="background: linear-gradient(135deg, #ec1e8c 0%, #ec1e8c 100%);">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #1e88e5 0%, #1e88e5 100%);">
                     <i class="fas fa-dollar-sign"></i>
                 </div>
                 <div class="stat-content">
@@ -269,7 +269,7 @@ function renderReportsPage(container) {
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon" style="background: linear-gradient(135deg, #f9a8d4 0%, #f5576c 100%);">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #9fd3fa 0%, #f5576c 100%);">
                     <i class="fas fa-calendar-day"></i>
                 </div>
                 <div class="stat-content">
@@ -313,7 +313,7 @@ function renderReportsPage(container) {
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon" style="background: linear-gradient(135deg, #ec1e8c 0%, #ec1e8c 100%);">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #1e88e5 0%, #1e88e5 100%);">
                     <i class="fas fa-percentage"></i>
                 </div>
                 <div class="stat-content">
@@ -503,14 +503,14 @@ function initializeSalesChart() {
         {
           label: "Daily Sales (₹)",
           data: salesData,
-          borderColor: "#ec1e8c",
-          backgroundColor: "rgba(233, 30, 140, 0.1)",
+          borderColor: "#1e88e5",
+          backgroundColor: "rgba(30, 136, 229, 0.1)",
           tension: 0.4,
           fill: true,
           pointRadius: 4,
-          pointBackgroundColor: "#ec1e8c",
+          pointBackgroundColor: "#1e88e5",
           pointHoverRadius: 6,
-          pointHoverBackgroundColor: "#ec1e8c",
+          pointHoverBackgroundColor: "#1e88e5",
           pointHoverBorderColor: "#fff",
           pointHoverBorderWidth: 2,
         },
@@ -583,7 +583,7 @@ function initializePaymentChart() {
     ctx.chart.destroy()
   }
 
-  const colors = ["#ec1e8c", "#f58ac0", "#38bdf8", "#34d399", "#fbbf24", "#f472b6"]
+  const colors = ["#1e88e5", "#6ec0f7", "#38bdf8", "#34d399", "#fbbf24", "#f472b6"]
   const labels = Object.keys(paymentMethods)
   const data = Object.values(paymentMethods)
 
@@ -756,7 +756,7 @@ function initializeServicesChart() {
     ctx.chart.destroy()
   }
 
-  const colors = ["#ec1e8c", "#f58ac0", "#38bdf8", "#34d399", "#fbbf24", "#f472b6", "#818cf8", "#fb923c"]
+  const colors = ["#1e88e5", "#6ec0f7", "#38bdf8", "#34d399", "#fbbf24", "#f472b6", "#818cf8", "#fb923c"]
 
   ctx.chart = new Chart(ctx, {
     type: "bar",

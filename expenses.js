@@ -14,7 +14,8 @@ async function initializeExpenses() {
     // Load both expenses and bills data in parallel
     await Promise.all([
       loadExpensesData(),
-      loadBillsData()
+      loadBillsData(),
+      window.CategoryManager ? CategoryManager.load('expenses', DEFAULT_EXPENSE_CATEGORIES) : null
     ])
 
     // Render the expenses page after data is loaded
@@ -53,7 +54,8 @@ function escapeHtml(value) {
 // Expense categories: the defaults plus any category already used on an expense
 const DEFAULT_EXPENSE_CATEGORIES = ['Rent', 'Electricity', 'Salaries', 'Staff Advance', 'Staff Food', 'Tea & Water', 'Supplies', 'Maintenance', 'Software', 'Donations', 'Marketing', 'Others']
 function expenseCategories() {
-  const set = new Set(DEFAULT_EXPENSE_CATEGORIES)
+  const set = new Set(window.CategoryManager ? CategoryManager.names('expenses') : [])
+  if (!set.size) DEFAULT_EXPENSE_CATEGORIES.forEach(c => set.add(c))
   expensesList.forEach(e => { if (e.category) set.add(e.category) })
   return [...set]
 }
@@ -92,6 +94,28 @@ function readExpenseCategory(id) {
   if (v === '__other__') return document.getElementById(id + 'Other').value.trim() || 'Others'
   return v
 }
+// Add / rename / delete expense categories
+function manageExpenseCategories() {
+  CategoryManager.open({
+    kind: 'expenses',
+    title: 'Expense categories',
+    used: () => expensesList.map(e => e.category).filter(Boolean),
+    count: (name) => expensesList.filter(e => (e.category || '') === name).length,
+    rename: async (oldName, newName) => {
+      const docs = expensesList.filter(e => (e.category || '') === oldName)
+      await CategoryManager.bulkUpdate('expenses', docs, () => ({ category: newName }))
+      docs.forEach(e => { e.category = newName })
+    },
+    remove: async (name) => {
+      const docs = expensesList.filter(e => (e.category || '') === name)
+      await CategoryManager.bulkUpdate('expenses', docs, () => ({ category: '' }))
+      docs.forEach(e => { e.category = '' })
+    },
+    onChange: () => { const c = document.getElementById('app'); if (c) renderExpensesPage(c) }
+  })
+}
+window.manageExpenseCategories = manageExpenseCategories
+
 // Chart instances to prevent reusing same canvas
 let expensesVsEarningsChartInstance = null
 let dailyExpensesChartInstance = null
@@ -266,7 +290,7 @@ function renderExpensesPage(container) {
   container.innerHTML = `
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-icon" style="background: linear-gradient(135deg, #f9a8d4 0%, #f5576c 100%);">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #9fd3fa 0%, #f5576c 100%);">
                     <i class="fas fa-money-bill-wave"></i>
                 </div>
                 <div class="stat-content">
@@ -310,7 +334,7 @@ function renderExpensesPage(container) {
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon" style="background: linear-gradient(135deg, #ec1e8c 0%, #ec1e8c 100%);">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #1e88e5 0%, #1e88e5 100%);">
                     <i class="fas fa-trophy"></i>
                 </div>
                 <div class="stat-content">
@@ -321,7 +345,7 @@ function renderExpensesPage(container) {
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon" style="background: linear-gradient(135deg, #f58ac0 0%, #ff9ff3 100%);">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #6ec0f7 0%, #ff9ff3 100%);">
                     <i class="fas fa-percentage"></i>
                 </div>
                 <div class="stat-content">
@@ -452,7 +476,7 @@ function renderExpensesList(expenses) {
         <h4>${escapeHtml(expense.name)}</h4>
         <p>${escapeHtml(expense.description || 'No description')}</p>
         <span class="expense-date">${new Date(expense.date).toLocaleDateString()}</span>
-        ${expense.category ? `<span style="background:#fce7f3; color:#b30f66; padding:2px 10px; border-radius:999px; font-size:0.75rem; font-weight:600; margin-left:8px;">${escapeHtml(expense.category)}</span>` : ''}
+        ${expense.category ? `<span style="background:#e3f0fb; color:#0d47a1; padding:2px 10px; border-radius:999px; font-size:0.75rem; font-weight:600; margin-left:8px;">${escapeHtml(expense.category)}</span>` : ''}
       </div>
       <div class="expense-amount">
         <span class="amount">₹${(Number(expense.amount) || 0).toFixed(2)}</span>
@@ -894,8 +918,8 @@ function initializeDailyExpensesChart() {
       datasets: [{
         label: "Daily Expenses (₹)",
         data: expensesData,
-        backgroundColor: "rgba(233, 30, 140, 0.8)",
-        borderColor: "#ec1e8c",
+        backgroundColor: "rgba(30, 136, 229, 0.8)",
+        borderColor: "#1e88e5",
         borderWidth: 2,
         borderRadius: 6
       }]
@@ -985,7 +1009,7 @@ function initializeCategoryChart(periodExpenses) {
   }
   canvas.style.display = 'block'; empty.style.display = 'none'
 
-  const colors = ['#ec1e8c', '#f58ac0', '#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#818cf8', '#fb923c', '#94a3b8']
+  const colors = ['#1e88e5', '#6ec0f7', '#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#818cf8', '#fb923c', '#94a3b8']
   const shown = sorted.slice(0, 8)
   // Everything beyond the top 8, plus any category named "Others", forms a single "Others" slice
   const rest = sorted.slice(8).reduce((t, x) => t + x[1], 0) + othersOwn
@@ -1017,7 +1041,7 @@ function initializeCategoryChart(periodExpenses) {
         const y = (chartArea.top + chartArea.bottom) / 2
         ctx.save()
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-        ctx.fillStyle = '#17121a'; ctx.font = '700 20px Inter, sans-serif'
+        ctx.fillStyle = '#0f2238'; ctx.font = '700 20px Inter, sans-serif'
         ctx.fillText(money(total), x, y - 8)
         ctx.fillStyle = '#94a3b8'; ctx.font = '12px Inter, sans-serif'
         ctx.fillText('Total spent', x, y + 12)

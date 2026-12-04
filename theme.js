@@ -105,3 +105,60 @@
   })
   document.head.appendChild(s)
 })()
+
+// Close the sidebar menu as soon as a page link is clicked (and when coming back via the Back button)
+;(function () {
+  function closeNav() {
+    var nav = document.getElementById('mainNavbar') || document.querySelector('.navbar')
+    if (!nav) return
+    nav.classList.remove('show')
+    if (window.matchMedia('(max-width: 1024px)').matches) nav.classList.add('hidden')
+    var t = document.getElementById('mobileToggleBtn'); if (t) t.classList.remove('active')
+    var o = document.getElementById('navbarOverlay'); if (o) o.classList.remove('active')
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.navbar a.nav-btn')
+    if (!a) return
+    var href = a.getAttribute('href') || ''
+    if (href && href.charAt(0) !== '#') closeNav()
+  })
+  window.addEventListener('pageshow', function (e) { if (e.persisted) closeNav() })
+})()
+
+// Desktop sidebar: closes by itself and opens when the mouse touches the left edge.
+// (Tablet & phone keep the menu button in the top bar.)
+;(function () {
+  var mq = window.matchMedia('(min-width: 1025px)')
+  var timer = null
+  function nav() { return document.getElementById('mainNavbar') || document.querySelector('.navbar') }
+  function open() { clearTimeout(timer); document.body.classList.add('nav-open') }
+  function close() { clearTimeout(timer); document.body.classList.remove('nav-open') }
+  function later() { clearTimeout(timer); timer = setTimeout(close, 350) }
+  function init() {
+    var n = nav(); if (!n) return
+    document.body.classList.add('nav-auto')
+    var edge = document.createElement('div')
+    edge.className = 'nav-edge'; edge.title = 'Menu'
+    edge.innerHTML = '<span></span>'
+    document.body.appendChild(edge)
+    edge.addEventListener('mouseenter', function () { if (mq.matches) open() })
+    edge.addEventListener('click', function () { if (mq.matches) open() })
+    n.addEventListener('mouseenter', function () { if (mq.matches) open() })
+    n.addEventListener('mouseleave', function () { if (mq.matches) later() })
+    n.addEventListener('click', function (e) { if (mq.matches && e.target.closest('a.nav-btn')) close() })
+    // Touch: tap outside the open menu closes it; swipe right from the left edge opens it
+    document.addEventListener('touchstart', function (e) {
+      if (!mq.matches) return
+      var t = e.touches[0]
+      if (document.body.classList.contains('nav-open')) { if (!n.contains(e.target)) close() }
+      else if (t.clientX < 24) { document.body._navSwipe = t.clientX }
+    }, { passive: true })
+    document.addEventListener('touchmove', function (e) {
+      if (document.body._navSwipe == null) return
+      if (e.touches[0].clientX - document.body._navSwipe > 40) { document.body._navSwipe = null; open() }
+    }, { passive: true })
+    document.addEventListener('touchend', function () { document.body._navSwipe = null }, { passive: true })
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init)
+  else init()
+})()

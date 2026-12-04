@@ -10,7 +10,7 @@ let products = []
 let revenueChart = null
 let serviceChart = null
 
-const PURPLES = ['#ec1e8c', '#f58ac0', '#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#94a3b8']
+const PURPLES = ['#1e88e5', '#6ec0f7', '#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#94a3b8']
 
 function inr(n) {
   return '₹' + (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })
@@ -219,7 +219,7 @@ function renderRevenueChart() {
     data: {
       labels,
       datasets: [
-        { label: 'Revenue', data: revenue, borderColor: '#ec1e8c', backgroundColor: 'rgba(233, 30, 140, 0.12)', fill: true, tension: 0.4, pointRadius: 3, pointBackgroundColor: '#ec1e8c' },
+        { label: 'Revenue', data: revenue, borderColor: '#1e88e5', backgroundColor: 'rgba(30, 136, 229, 0.12)', fill: true, tension: 0.4, pointRadius: 3, pointBackgroundColor: '#1e88e5' },
         { label: 'Expenses', data: spend, borderColor: '#f472b6', backgroundColor: 'transparent', borderDash: [5, 4], tension: 0.4, pointRadius: 0 }
       ]
     },
@@ -231,7 +231,7 @@ function renderRevenueChart() {
         tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${inr(c.parsed.y)}` } }
       },
       scales: {
-        y: { beginAtZero: true, grid: { color: 'rgba(233, 30, 140,0.08)' }, ticks: { callback: (v) => '₹' + Number(v).toLocaleString('en-IN') } },
+        y: { beginAtZero: true, grid: { color: 'rgba(30, 136, 229,0.08)' }, ticks: { callback: (v) => '₹' + Number(v).toLocaleString('en-IN') } },
         x: { grid: { display: false } }
       }
     }
@@ -278,7 +278,7 @@ function renderServiceChart(periodBills) {
       const y = (chartArea.top + chartArea.bottom) / 2
       ctx.save()
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-      ctx.fillStyle = '#17121a'; ctx.font = '700 22px Inter, sans-serif'
+      ctx.fillStyle = '#0f2238'; ctx.font = '700 22px Inter, sans-serif'
       ctx.fillText(String(lineCount), x, y - 8)
       ctx.fillStyle = '#94a3b8'; ctx.font = '12px Inter, sans-serif'
       ctx.fillText('Items sold', x, y + 12)

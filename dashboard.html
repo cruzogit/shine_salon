@@ -65,7 +65,7 @@
         @media (max-width: 600px) { #topCards, #bottomCards { grid-template-columns: 1fr; } }
         .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin: 1rem 0; }
         .dash-card { background: #fff; border: 1px solid #efeaff; border-radius: 16px; box-shadow: var(--shadow); padding: 1.1rem 1.25rem; }
-        .dash-card h3 { margin: 0; font-size: 1rem; color: #17121a; font-weight: 600; }
+        .dash-card h3 { margin: 0; font-size: 1rem; color: #0f2238; font-weight: 600; }
         @media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } }
       </style>
       <div class="page-header">
@@ -91,7 +91,7 @@
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
             <div>
               <h3>Revenue Overview</h3>
-              <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;"><div id="revenueTotal" style="font-size:1.6rem; font-weight:700; color:#17121a;">₹0</div><span id="revenueRange" style="color:#94a3b8; font-size:0.85rem;"></span></div>
+              <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;"><div id="revenueTotal" style="font-size:1.6rem; font-weight:700; color:#0f2238;">₹0</div><span id="revenueRange" style="color:#94a3b8; font-size:0.85rem;"></span></div>
             </div>
             <select id="monthsSelect" class="filter-input" onchange="renderRevenueChart()">
               <option value="thismonth">This month (daily)</option>

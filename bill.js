@@ -160,7 +160,7 @@ let db = salonDb
                     <label>Mobile Number *</label>
                     <div style="position: relative;">
                       <input type="tel" id="clientMobile" placeholder="Enter 10-digit mobile number (e.g., 9876543210)" required oninput="fetchClientDetails()" onblur="setTimeout(hideClientSuggestions, 150)" autocomplete="off" inputmode="numeric" style="padding-right: 40px;" maxlength="10">
-                      <div id="clientSuggest" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid #f1d5e4;border-radius:12px;box-shadow:0 14px 34px rgba(233, 30, 140,.18);z-index:50;max-height:300px;overflow-y:auto;"></div>
+                      <div id="clientSuggest" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid #d3e2f2;border-radius:12px;box-shadow:0 14px 34px rgba(30, 136, 229,.18);z-index:50;max-height:300px;overflow-y:auto;"></div>
                       <div id="clientSearchIndicator" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: none;">
                         <i class="fas fa-spinner fa-spin" style="color: var(--primary);"></i>
                       </div>
@@ -362,7 +362,7 @@ let db = salonDb
         content.innerHTML = `
           <div style="margin-bottom: 2rem;">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;" class="dashboard-cards">
-              <div style="background: linear-gradient(135deg, #15151d 0%, #ec1e8c 100%); color: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);" class="dashboard-card">
+              <div style="background: linear-gradient(135deg, #10325f 0%, #1e88e5 100%); color: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);" class="dashboard-card">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
                   <div>
                     <h3 style="margin: 0; font-size: 0.9rem; opacity: 0.9; font-weight: 500;">Total Bills</h3>
@@ -423,7 +423,7 @@ let db = salonDb
             <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;" class="table-container">
               <table style="width: 100%; border-collapse: collapse; min-width: 800px;" class="data-table">
                 <thead>
-                  <tr style="background: linear-gradient(135deg, #15151d 0%, #ec1e8c 100%); color: white;">
+                  <tr style="background: linear-gradient(135deg, #10325f 0%, #1e88e5 100%); color: white;">
                     <th style="padding: 1rem; text-align: left; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Date & Time</th>
                     <th style="padding: 1rem; text-align: left; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Bill ID</th>
                     <th style="padding: 1rem; text-align: left; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Client</th>
@@ -452,7 +452,7 @@ let db = salonDb
                             </div>
                           </td>
                           <td style="padding: 1rem;">
-                            <span style="background: linear-gradient(135deg, #15151d 0%, #ec1e8c 100%); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.8rem; white-space: nowrap; display: inline-block;">${escapeHtml(billLabel(bill))}</span>
+                            <span style="background: linear-gradient(135deg, #10325f 0%, #1e88e5 100%); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.8rem; white-space: nowrap; display: inline-block;">${escapeHtml(billLabel(bill))}</span>
                           </td>
                           <td style="padding: 1rem; color: #1e293b; font-weight: 500;">${escapeHtml(bill.clientName)}</td>
                           <td style="padding: 1rem; color: #64748b;">${escapeHtml(bill.staffName)}</td>
@@ -468,7 +468,7 @@ let db = salonDb
                               <button class="btn btn-sm" onclick="editBill('${bill.id}')" style="background: #ffa502; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 0.25rem;" onmouseover="this.style.background='#ff8c00'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(255, 165, 2, 0.4)'" onmouseout="this.style.background='#ffa502'; this.style.transform='translateY(0)'; this.style.boxShadow='none'">
                                 <i class="fas fa-edit"></i> Edit
                               </button>
-                              <button class="btn btn-sm" onclick="printBill('${bill.id}')" style="background: #15151d; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 0.25rem;" onmouseover="this.style.background='#5a67d8'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(102, 126, 234, 0.4)'" onmouseout="this.style.background='#15151d'; this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                              <button class="btn btn-sm" onclick="printBill('${bill.id}')" style="background: #10325f; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 0.25rem;" onmouseover="this.style.background='#5a67d8'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(102, 126, 234, 0.4)'" onmouseout="this.style.background='#10325f'; this.style.transform='translateY(0)'; this.style.boxShadow='none'">
                                 <i class="fas fa-print"></i> Print
                               </button>
                             </div>
@@ -927,7 +927,7 @@ let db = salonDb
         box.innerHTML = matches.map((c) =>
           '<div class="client-suggest-item" data-mobile="' + escapeHtml(String(c.mobile || '')) + '" ' +
           'style="padding:10px 14px;cursor:pointer;border-bottom:1px solid #f0ecfa;display:flex;justify-content:space-between;gap:12px;">' +
-          '<span style="font-weight:600;color:var(--text,#17121a);">' + escapeHtml(c.name || '') + '</span>' +
+          '<span style="font-weight:600;color:var(--text,#0f2238);">' + escapeHtml(c.name || '') + '</span>' +
           '<span style="color:var(--text-light);">' + escapeHtml(String(c.mobile || '')) + '</span></div>'
         ).join('')
         box.style.display = 'block'
@@ -936,7 +936,7 @@ let db = salonDb
             e.preventDefault()
             pickClientByMobile(el.getAttribute('data-mobile'))
           })
-          el.addEventListener('mouseenter', () => { el.style.background = '#fdf2f8' })
+          el.addEventListener('mouseenter', () => { el.style.background = '#eef6fd' })
           el.addEventListener('mouseleave', () => { el.style.background = '' })
         })
       }
@@ -1759,7 +1759,7 @@ Thank you for your business!`
                   }
                   
                   .invoice-header {
-                      background: linear-gradient(135deg, #15151d 0%, #ec1e8c 100%);
+                      background: linear-gradient(135deg, #10325f 0%, #1e88e5 100%);
                       color: white;
                       padding: 40px;
                       text-align: center;
@@ -1813,11 +1813,11 @@ Thank you for your business!`
                       padding: 30px;
                       background: #f8fafc;
                       border-radius: 8px;
-                      border-left: 4px solid #15151d;
+                      border-left: 4px solid #10325f;
                   }
                   
                   .info-section h3 {
-                      color: #15151d;
+                      color: #10325f;
                       font-size: 1.1rem;
                       font-weight: 600;
                       margin-bottom: 15px;
@@ -1853,7 +1853,7 @@ Thank you for your business!`
                   }
                   
                   .services-table thead {
-                      background: linear-gradient(135deg, #15151d 0%, #ec1e8c 100%);
+                      background: linear-gradient(135deg, #10325f 0%, #1e88e5 100%);
                       color: white;
                   }
                   
@@ -1905,7 +1905,7 @@ Thank you for your business!`
                   }
                   
                   .grand-total {
-                      background: linear-gradient(135deg, #15151d 0%, #ec1e8c 100%);
+                      background: linear-gradient(135deg, #10325f 0%, #1e88e5 100%);
                       color: white;
                       padding: 20px;
                       border-radius: 8px;
@@ -1943,7 +1943,7 @@ Thank you for your business!`
                   .thank-you {
                       font-size: 1.1rem;
                       font-weight: 600;
-                      color: #15151d;
+                      color: #10325f;
                       margin-bottom: 10px;
                   }
                   
@@ -2085,7 +2085,7 @@ Thank you for your business!`
           case 'Cash': return '#43e97b'
           case 'Card': return '#4facfe'
           case 'UPI': return '#ffa502'
-          default: return '#15151d'
+          default: return '#10325f'
         }
       }
 

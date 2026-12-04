@@ -72,6 +72,7 @@ const STATE_STYLE = {
 
 async function loadItems() {
   try {
+    if (window.CategoryManager) await CategoryManager.load(KIND, DEFAULT_CATEGORIES)
     const snap = await db.collection(KIND).get()
     items = snap.docs.map(d => ({ id: d.id, ...d.data() }))
     items.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
@@ -85,7 +86,8 @@ async function loadItems() {
 }
 
 function allCategories() {
-  const set = new Set(DEFAULT_CATEGORIES)
+  const set = new Set(window.CategoryManager ? CategoryManager.names(KIND) : [])
+  if (!set.size) DEFAULT_CATEGORIES.forEach(c => set.add(c))
   items.forEach(i => { if (i.category) set.add(i.category) })
   return [...set]
 }
@@ -148,7 +150,7 @@ function render() {
     return
   }
   body.innerHTML = shown.map(i => {
-    const cat = `<span style="background:#fce7f3; color:#b30f66; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:600;">${escapeHtml(i.category || 'Uncategorized')}</span>`
+    const cat = `<span style="background:#e3f0fb; color:#0d47a1; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:600;">${escapeHtml(i.category || 'Uncategorized')}</span>`
     const actions = `
       <button class="btn btn-sm btn-secondary" onclick="showItemForm('${i.id}')" title="Edit"><i class="fas fa-edit"></i></button>
       <button class="btn btn-sm btn-danger" onclick="deleteItem('${i.id}')" title="Delete"><i class="fas fa-trash"></i></button>`
@@ -288,6 +290,27 @@ async function deleteItem(id) {
     showToast('Could not delete: ' + e.message + ' (only the admin can delete)', 'error')
   }
 }
+
+function manageCategories() {
+  CategoryManager.open({
+    kind: KIND,
+    title: LABEL + ' categories',
+    used: () => items.map(i => i.category).filter(Boolean),
+    count: (name) => items.filter(i => (i.category || '') === name).length,
+    rename: async (oldName, newName) => {
+      const docs = items.filter(i => (i.category || '') === oldName)
+      await CategoryManager.bulkUpdate(KIND, docs, () => ({ category: newName }))
+      docs.forEach(i => { i.category = newName })
+    },
+    remove: async (name) => {
+      const docs = items.filter(i => (i.category || '') === name)
+      await CategoryManager.bulkUpdate(KIND, docs, () => ({ category: '' }))
+      docs.forEach(i => { i.category = '' })
+    },
+    onChange: () => { renderCategoryFilter(); render() }
+  })
+}
+window.manageCategories = manageCategories
 
 function onSearch(value) { searchTerm = value; render() }
 function onCategoryChange(value) { categoryFilter = value; render() }
