@@ -419,14 +419,19 @@ function viewCustomerDetails(customerId) {
       ${customer.bills && customer.bills.length > 0 ? `
         <div class="detail-section">
           <h3><i class="fas fa-receipt"></i> Recent Bills</h3>
+          <p class="bills-hint"><i class="fas fa-hand-pointer"></i> Tap a bill to see the invoice</p>
           <div class="bills-list">
             ${customer.bills.slice(0, 5).map(bill => `
-              <div class="bill-item">
+              <div class="bill-item bill-item-clickable" role="button" tabindex="0"
+                   data-bill-id="${escapeHtml(bill.id)}"
+                   onclick="viewCustomerInvoice(this.dataset.billId)"
+                   onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); viewCustomerInvoice(this.dataset.billId) }"
+                   title="View invoice">
                 <div class="bill-info">
                   <span class="bill-id">${escapeHtml(billLabel(bill))}</span>
                   <span class="bill-date">${new Date(bill.date).toLocaleDateString()}</span>
                 </div>
-                <div class="bill-amount">₹${(Number(bill.total) || 0).toFixed(2)}</div>
+                <div class="bill-amount">₹${(Number(bill.total) || 0).toFixed(2)} <i class="fas fa-chevron-right bill-open-icon"></i></div>
               </div>
             `).join('')}
           </div>
@@ -440,8 +445,142 @@ function viewCustomerDetails(customerId) {
 
 // Close Customer Modal
 function closeCustomerModal() {
+  closeCustomerInvoice()
   document.getElementById('customerModal').style.display = 'none'
 }
+
+// ---------- Invoice view (opened by tapping a bill in Customer Details) ----------
+function money(value) {
+  const n = Number(value)
+  return '₹' + (isFinite(n) ? n : 0).toFixed(2)
+}
+
+function findBillById(billId) {
+  const id = String(billId)
+  let bill = billsList.find(b => String(b.id) === id)
+  if (!bill) {
+    for (const c of customersList) {
+      bill = (c.bills || []).find(b => String(b.id) === id)
+      if (bill) break
+    }
+  }
+  return bill || null
+}
+
+function invoiceBodyHtml(bill) {
+  const rows = (bill.services || []).map((s, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(s.name)}</td>
+      <td>${escapeHtml(s.staffName || 'Not Assigned')}</td>
+      <td class="num">${money(s.price)}</td>
+      <td class="num">${escapeHtml(s.qty == null ? 1 : s.qty)}</td>
+      <td class="num">${money(s.total != null ? s.total : (Number(s.price) || 0) * (Number(s.qty) || 1))}</td>
+    </tr>`).join('')
+  const d = new Date(bill.date)
+  const subtotal = bill.subtotal != null ? bill.subtotal : bill.total
+  return `
+    <div class="invoice-view">
+      <div class="invoice-meta">
+        <div><span>Bill ID</span><strong>${escapeHtml(billLabel(bill))}</strong></div>
+        <div><span>Date</span><strong>${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</strong></div>
+        <div><span>Client</span><strong>${escapeHtml(bill.clientName)}</strong></div>
+        <div><span>Mobile</span><strong>${escapeHtml(bill.clientMobile || '-')}</strong></div>
+        <div><span>Staff</span><strong>${escapeHtml(bill.staffName || '-')}</strong></div>
+        <div><span>Payment</span><strong>${escapeHtml(bill.paymentMethod || '-')}</strong></div>
+      </div>
+      <div class="invoice-table-wrap">
+        <table class="invoice-table">
+          <thead><tr><th>#</th><th>Item</th><th>Staff</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="6" class="empty">No items recorded on this bill</td></tr>'}</tbody>
+        </table>
+      </div>
+      <div class="invoice-totals">
+        <div><span>Subtotal</span><strong>${money(subtotal)}</strong></div>
+        ${Number(bill.discount) > 0 ? `<div><span>Discount</span><strong>-${money(bill.discount)}</strong></div>` : ''}
+        <div class="grand"><span>Total</span><strong>${money(bill.total)}</strong></div>
+      </div>
+      ${bill.paymentNotes ? `<p class="invoice-notes"><strong>Notes:</strong> ${escapeHtml(bill.paymentNotes)}</p>` : ''}
+    </div>`
+}
+
+function viewCustomerInvoice(billId) {
+  const bill = findBillById(billId)
+  if (!bill) {
+    showToast('Could not find this bill. Try Refresh.', 'error')
+    return
+  }
+  closeCustomerInvoice()
+  const modal = document.createElement('div')
+  modal.id = 'customerInvoiceModal'
+  modal.className = 'modal invoice-modal'
+  modal.innerHTML = `
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fas fa-file-invoice"></i> Invoice ${escapeHtml(billLabel(bill))}</h2>
+        <button class="modal-close" onclick="closeCustomerInvoice()" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">${invoiceBodyHtml(bill)}</div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeCustomerInvoice()"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn btn-primary" onclick="printCustomerInvoice()"><i class="fas fa-print"></i> Print</button>
+      </div>
+    </div>`
+  modal.addEventListener('click', e => { if (e.target === modal) closeCustomerInvoice() })
+  modal.dataset.billId = bill.id
+  document.body.appendChild(modal)
+}
+
+function closeCustomerInvoice() {
+  const m = document.getElementById('customerInvoiceModal')
+  if (m) m.remove()
+}
+
+function printCustomerInvoice() {
+  const m = document.getElementById('customerInvoiceModal')
+  const bill = m && findBillById(m.dataset.billId)
+  if (!bill) return
+  const w = window.open('', '', 'height=700,width=820')
+  if (!w) {
+    showToast('Pop-up blocked. Please allow pop-ups to print the invoice.', 'error')
+    return
+  }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Invoice - ${escapeHtml(billLabel(bill))}</title>
+    <style>
+      body { font-family: Arial, sans-serif; color: #1e293b; margin: 24px; }
+      .brand { text-align: center; margin-bottom: 18px; }
+      .brand h1 { margin: 0; font-size: 24px; letter-spacing: 2px; color: #10325f; }
+      .brand p { margin: 2px 0 0; font-size: 11px; letter-spacing: 3px; color: #64748b; }
+      .invoice-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; margin-bottom: 16px; font-size: 13px; }
+      .invoice-meta div { display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding: 4px 0; }
+      .invoice-meta span { color: #64748b; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+      th { background: #f1f5f9; }
+      .num { text-align: right; }
+      .invoice-totals { margin: 14px 0 0 auto; width: 260px; font-size: 14px; }
+      .invoice-totals div { display: flex; justify-content: space-between; padding: 4px 0; }
+      .invoice-totals .grand { border-top: 2px solid #1e293b; margin-top: 4px; padding-top: 8px; font-size: 17px; font-weight: bold; }
+      .invoice-notes { font-size: 12px; color: #475569; margin-top: 12px; }
+      .thanks { text-align: center; margin-top: 28px; font-size: 13px; color: #64748b; }
+    </style></head><body>
+    <div class="brand"><h1>SILK &amp; SHINE</h1><p>UNISEX SALON</p></div>
+    ${invoiceBodyHtml(bill)}
+    <p class="thanks">Thank you for visiting!</p>
+    </body></html>`)
+  w.document.close()
+  w.focus()
+  setTimeout(() => { w.print() }, 300)
+}
+
+window.viewCustomerInvoice = viewCustomerInvoice
+window.closeCustomerInvoice = closeCustomerInvoice
+window.printCustomerInvoice = printCustomerInvoice
+
+// Esc closes the invoice first, then the customer details
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('customerInvoiceModal')) closeCustomerInvoice()
+})
 
 // Share Customer via WhatsApp
 function shareCustomerViaWhatsApp(customerId = window.currentViewedCustomerId) {
