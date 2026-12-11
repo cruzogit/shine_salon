@@ -1384,11 +1384,59 @@ let db = salonDb
               <button class="btn btn-primary" onclick="shareBill('${bill.id}'); this.closest('.modal').remove(); reloadPage();">
                 <i class="fas fa-share"></i> Share Bill
               </button>
+              <button class="btn btn-whatsapp-send" onclick="sendBillWhatsApp('${bill.id}')" title="Send this bill to the customer on WhatsApp">
+                <i class="fab fa-whatsapp"></i> Send on WhatsApp
+              </button>
             </div>
           </div>
         `
         document.body.appendChild(modal)
       }
+
+      // Send Bill on WhatsApp (opens WhatsApp with the customer's number and the bill text filled in)
+      function buildWhatsAppBillText(bill) {
+        const d = new Date(bill.date)
+        const lines = [
+          '*SILK & SHINE - Unisex Salon*',
+          '',
+          'Hi ' + (bill.clientName || 'there') + ', thank you for visiting us!',
+          '',
+          '*Invoice:* ' + billLabel(bill),
+          '*Date:* ' + d.toLocaleDateString('en-IN') + ' ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+          ''
+        ]
+        ;(bill.services || []).forEach((s, i) => {
+          const qty = num(s.qty) || 1
+          lines.push((i + 1) + '. ' + s.name + (qty > 1 ? ' x' + qty : '') + ' - Rs.' + num(s.total != null ? s.total : num(s.price) * qty).toFixed(2))
+        })
+        lines.push('')
+        lines.push('Subtotal: Rs.' + num(bill.subtotal != null ? bill.subtotal : bill.total).toFixed(2))
+        if (num(bill.discount) > 0) lines.push('Discount: -Rs.' + num(bill.discount).toFixed(2))
+        lines.push('*Total: Rs.' + num(bill.total).toFixed(2) + '*')
+        if (bill.paymentMethod) lines.push('Paid by: ' + String(bill.paymentMethod).toUpperCase())
+        lines.push('')
+        lines.push('We look forward to seeing you again!')
+        return lines.join('\n')
+      }
+
+      function sendBillWhatsApp(billId) {
+        const bill = billsList.find(b => String(b.id) === String(billId))
+        if (!bill) {
+          showToast('Bill not found', 'error')
+          return
+        }
+        let phone = String(bill.clientMobile || '').replace(/\D/g, '')
+        if (phone.length === 10) phone = '91' + phone // Indian numbers saved without the country code
+        else if (phone.length === 11 && phone.startsWith('0')) phone = '91' + phone.slice(1)
+        if (phone.length < 11) {
+          showToast('No valid mobile number on this bill', 'error')
+          return
+        }
+        const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(buildWhatsAppBillText(bill))
+        const w = window.open(url, '_blank')
+        if (!w) window.location.href = url // pop-up blocked: open in this tab instead
+      }
+      window.sendBillWhatsApp = sendBillWhatsApp
 
       // Share Bill
       function shareBill(billId) {
