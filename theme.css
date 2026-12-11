@@ -680,3 +680,11 @@ img, canvas, svg { max-width: 100%; }
   .invoice-view .invoice-meta { grid-template-columns: 1fr; }
   .invoice-totals { max-width: none; }
 }
+
+/* ---------- Bill created: Send on WhatsApp ---------- */
+.btn-whatsapp-send { background: #25d366 !important; color: #fff !important; border: none !important; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.btn-whatsapp-send:hover { background: #1ebe5b !important; }
+.btn-whatsapp-send i { font-size: 1.1em; }
+.modal-footer:has(.btn-whatsapp-send) { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.modal-footer:has(.btn-whatsapp-send) .btn { width: 100% !important; margin: 0 !important; justify-content: center; flex: none !important; }
+.modal-footer .btn-whatsapp-send { grid-column: 1 / -1; order: -1; min-height: 48px; font-size: 1rem; }
